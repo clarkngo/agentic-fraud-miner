@@ -1,0 +1,68 @@
+# Build checks + deploy the static dashboard (docs/) to GitHub Pages.
+#
+# The LLM-backed results (docs/data/results.json) are produced locally with
+# Ollama and committed; CI never calls an LLM. CI does run the full mining
+# pipeline with the deterministic heuristic agent as a smoke test, so a broken
+# pipeline blocks deployment.
+name: Deploy dashboard to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Pipeline smoke test (no LLM)
+        run: python -m src.pipeline --no-llm --review 8 --out "$RUNNER_TEMP/results.json"
+      - name: Validate committed dashboard data
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("docs/data/results.json"))
+          for key in ("meta", "benchmarks", "pr_curves", "review_queue", "cases"):
+              assert key in d, f"results.json missing {key}"
+          assert d["cases"], "no cases"
+          print("results.json OK:", d["meta"]["generated_at"], "llm:", d["meta"]["llm_model"])
+          PY
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

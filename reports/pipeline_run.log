@@ -1,0 +1,76 @@
+[1/5] loading data
+      27,632 txns | fraud rate 0.637% | train 19,355 / test 8,277
+[2/5] mining anomalies
+      Isolation Forest         PR-AUC 0.485  F1@1% 0.448
+      Local Outlier Factor     PR-AUC 0.017  F1@1% 0.042
+      HistGradientBoosting     PR-AUC 0.957  F1@1% 0.814
+      IF + LOF ensemble        PR-AUC 0.158  F1@1% 0.224
+[3/5] agentic audit of top 16 Isolation Forest candidates
+      #1  CASE-021051 truth=1 llm=SUSPICIOUS (103.6s)
+      #2  CASE-026609 truth=1 llm=SUSPICIOUS (107.9s)
+      #3  CASE-023045 truth=1 llm=SUSPICIOUS (141.4s)
+      #4  CASE-025802 truth=1 llm=SUSPICIOUS (126.7s)
+      #5  CASE-026254 truth=1 llm=SUSPICIOUS (115.8s)
+      #6  CASE-023159 truth=1 llm=FRAUD      (132.2s)
+      #7  CASE-026749 truth=1 llm=SUSPICIOUS (126.0s)
+      #8  CASE-025467 truth=1 llm=FRAUD      (103.7s)
+      #9  CASE-025765 truth=0 llm=SUSPICIOUS (115.8s)
+      #10 CASE-019841 truth=0 llm=SUSPICIOUS (176.5s)
+      #11 CASE-020934 truth=0 llm=SUSPICIOUS (166.0s)
+      #12 CASE-025858 truth=1 llm=FRAUD      (157.5s)
+      #13 CASE-025300 truth=1 llm=FRAUD      (148.6s)
+      #14 CASE-027187 truth=1 llm=SUSPICIOUS (147.8s)
+      #15 CASE-020774 truth=0 llm=SUSPICIOUS (169.6s)
+      #16 CASE-025468 truth=1 llm=FRAUD      (134.3s)
+[4/5] scoring the review queue
+[5/5] writing /Users/clark/agentic-fraud-miner/docs/data/results.json
+{
+ "n": 16,
+ "positives": 12,
+ "detector_only": {
+  "precision": 0.75,
+  "recall": 1.0,
+  "f1": 0.8571428571428571,
+  "tp": 12,
+  "fp": 4,
+  "fn": 0
+ },
+ "heuristic": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "tp": 12,
+  "fp": 0,
+  "fn": 0,
+  "escalated": 4,
+  "lenient_fraud_or_suspicious": {
+   "precision": 0.75,
+   "recall": 1.0,
+   "f1": 0.8571428571428571,
+   "tp": 12,
+   "fp": 4,
+   "fn": 0
+  },
+  "mean_latency_s": 0.019725,
+  "mean_tool_calls": 2.0
+ },
+ "llm": {
+  "precision": 1.0,
+  "recall": 0.4166666666666667,
+  "f1": 0.5882352941176471,
+  "tp": 5,
+  "fp": 0,
+  "fn": 7,
+  "escalated": 11,
+  "lenient_fraud_or_suspicious": {
+   "precision": 0.75,
+   "recall": 1.0,
+   "f1": 0.8571428571428571,
+   "tp": 12,
+   "fp": 4,
+   "fn": 0
+  },
+  "mean_latency_s": 135.84562499999998,
+  "mean_tool_calls": 3.25
+ }
+}

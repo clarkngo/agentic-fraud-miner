@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agentic Fraud Miner</title>
+<meta name="description" content="Local LLM orchestration + anomaly detection for privacy-preserving financial log analysis. DS 520 Data Mining research prototype." />
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f7f5; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc;
+    --fg: #0b0b0b; --fg-2: #52514e; --fg-3: #7d7c77;
+    --accent: #2a78d6; --accent-soft: rgba(42,120,214,.10);
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+    --good: #0a7d3c; --good-bg: rgba(10,125,60,.10);
+    --warn: #9a6400; --warn-bg: rgba(237,161,0,.14);
+    --bad: #c42b2b; --bad-bg: rgba(227,73,72,.12);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #33322f;
+      --fg: #ffffff; --fg-2: #c3c2b7; --fg-3: #8f8e86;
+      --accent: #3987e5; --accent-soft: rgba(57,135,229,.16);
+      --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+      --good: #4cc98a; --good-bg: rgba(76,201,138,.14);
+      --warn: #f0b429; --warn-bg: rgba(240,180,41,.14);
+      --bad: #ef7a7a; --bad-bg: rgba(239,122,122,.14);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #33322f;
+    --fg: #ffffff; --fg-2: #c3c2b7; --fg-3: #8f8e86;
+    --accent: #3987e5; --accent-soft: rgba(57,135,229,.16);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+    --good: #4cc98a; --good-bg: rgba(76,201,138,.14);
+    --warn: #f0b429; --warn-bg: rgba(240,180,41,.14);
+    --bad: #ef7a7a; --bad-bg: rgba(239,122,122,.14);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); }
+  a { color: var(--accent); }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+  header.top { border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 5; }
+  header.top .wrap { display: flex; align-items: center; gap: 18px; height: 52px; overflow-x: auto; }
+  header.top b { white-space: nowrap; }
+  header.top nav { display: flex; gap: 14px; margin-left: auto; font-size: 14px; white-space: nowrap; }
+  header.top nav a { color: var(--fg-2); text-decoration: none; }
+  header.top nav a:hover { color: var(--fg); }
+  section { padding: 44px 0 8px; }
+  .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.1; margin: 10px 0 12px; letter-spacing: -.01em; }
+  h2 { font-size: 24px; margin: 6px 0 14px; }
+  .lede { color: var(--fg-2); font-size: 17px; max-width: 820px; }
+  .muted { color: var(--fg-3); font-size: 13px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 22px; }
+  .stat .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 12px; color: var(--fg-3); text-transform: uppercase; letter-spacing: .06em; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 8px; }
+  .flow .step { flex: 1 1 150px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .flow .step b { display: block; font-size: 14px; }
+  .flow .step span { font-size: 13px; color: var(--fg-2); }
+  .flow .step .n { font: 700 11px var(--mono); color: var(--accent); }
+  .flow .step.llm { border-color: var(--accent); background: var(--accent-soft); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill.FRAUD { background: var(--bad-bg); color: var(--bad); }
+  .pill.SUSPICIOUS { background: var(--warn-bg); color: var(--warn); }
+  .pill.LEGITIMATE { background: var(--good-bg); color: var(--good); }
+  .pill.none { background: var(--surface-2); color: var(--fg-3); }
+  .explorer { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 1000px) { .explorer { grid-template-columns: 1fr; } }
+  .explorer .scroll { max-height: 640px; overflow-y: auto; }
+  .explorer code { white-space: nowrap; }
+  .explorer thead th { position: sticky; top: 0; background: var(--surface); }
+  .explorer tbody tr { cursor: pointer; }
+  .explorer tbody tr:hover { background: var(--surface-2); }
+  .explorer tbody tr.sel { background: var(--accent-soft); }
+  .bar { height: 6px; border-radius: 3px; background: var(--surface-2); min-width: 60px; }
+  .bar > i { display: block; height: 100%; border-radius: 3px; background: var(--s1); }
+  .detail h3 { margin: 0 0 4px; font-size: 18px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 13px; margin: 10px 0; }
+  .kv dt { color: var(--fg-3); } .kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+  .ev { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+  .ev li { font-size: 13px; padding: 6px 10px; border-left: 3px solid var(--border); background: var(--surface-2); border-radius: 0 6px 6px 0; }
+  .ev li.strong { border-left-color: var(--bad); } .ev li.moderate { border-left-color: var(--warn); }
+  .ev code, .trace code { font-family: var(--mono); font-size: 12px; }
+  .trace { font-size: 12px; color: var(--fg-2); }
+  .trace div { padding: 4px 0; border-bottom: 1px dashed var(--border); overflow-wrap: anywhere; }
+  .tabs { display: flex; gap: 6px; margin: 10px 0; }
+  .tabs button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--fg-2); cursor: pointer; }
+  .tabs button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .charts { grid-template-columns: 1fr; } }
+  svg text { fill: var(--fg-2); font: 12px var(--sans); }
+  svg .grid line { stroke: var(--border); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--fg-2); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12px; padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; z-index: 10; }
+  .note { border-left: 3px solid var(--warn); padding: 8px 12px; background: var(--warn-bg); border-radius: 0 8px 8px 0; font-size: 13px; color: var(--fg-2); margin-top: 12px; }
+  footer { padding: 40px 0 60px; color: var(--fg-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <b>agentic-fraud-miner</b>
+  <nav>
+    <a href="#summary">Summary</a><a href="#method">Method</a><a href="#explorer">Explorer</a><a href="#bench">Benchmarks</a>
+    <a href="slides.html">Slides</a><a href="https://github.com/clarkngo/agentic-fraud-miner">GitHub</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section id="summary">
+    <div class="kicker">DS 520 Data Mining · Research prototype</div>
+    <h1>Agentic Fraud Mining</h1>
+    <p class="lede">Combining local LLM orchestration with anomaly detection for privacy-preserving financial log analysis. Classical detectors surface the anomalies. A local Ollama agent investigates each alert with a small set of allow-listed Pandas tools and writes a schema-validated, explainable audit report. No transaction data leaves the machine.</p>
+    <div class="stats" id="stats"></div>
+    <p class="muted" id="metaLine"></p>
+  </section>
+
+  <section id="method">
+    <div class="kicker">Methodology</div>
+    <h2>Mine, then investigate</h2>
+    <div class="flow">
+      <div class="step"><span class="n">01</span><b>Ingest</b><span>PaySim-schema mobile-money ledger (synthetic for the demo, Kaggle PaySim for full runs)</span></div>
+      <div class="step"><span class="n">02</span><b>Feature engineering</b><span>Balance-drain ratio, ledger errors, 24h velocity, fan-in, amount z-score. All computed from past rows only</span></div>
+      <div class="step"><span class="n">03</span><b>Anomaly mining</b><span>Isolation Forest, LOF (label-free) vs gradient-boosted supervised reference</span></div>
+      <div class="step llm"><span class="n">04</span><b>Local LLM agent</b><span>qwen2.5:7b via Ollama calls Pydantic-typed tools over pseudonymised history</span></div>
+      <div class="step"><span class="n">05</span><b>Audit report</b><span>Verdict, typology, cited evidence, action. JSON-schema constrained and re-validated</span></div>
+    </div>
+    <p class="muted" style="margin-top:10px">Chronological 70/30 split. Detectors are fit on early steps and evaluated on later steps. The alert budget is the top 1% of test transactions by score.</p>
+  </section>
+
+  <section id="explorer">
+    <div class="kicker">Interactive anomaly explorer</div>
+    <h2>Top Isolation Forest alerts and their audits</h2>
+    <p class="lede" style="font-size:15px">Select an alert to see the detector scores, the most anomalous features, and the agent's report with its tool-call trace. Ground truth is shown for evaluation only and is never given to the agent.</p>
+    <div class="explorer">
+      <div class="card scroll" style="padding:6px 8px">
+        <table id="caseTable"><thead><tr>
+          <th>#</th><th>Case</th><th>Type</th><th class="num">Amount</th><th>IF score</th><th>Agent</th><th>Truth</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </section>
+
+  <section id="bench">
+    <div class="kicker">Benchmark comparison</div>
+    <h2>Classical mining vs. hybrid agentic synthesis</h2>
+    <div class="charts">
+      <div class="card"><b>Precision-recall AUC</b><div class="muted">Test set, higher is better</div><div id="barChart"></div></div>
+      <div class="card"><b>Precision-recall curves</b><div class="muted">Hover to read values</div><div id="prChart"></div><div class="legend" id="prLegend"></div></div>
+    </div>
+    <div class="card scroll" style="margin-top:14px">
+      <b>Full test set</b> <span class="muted">· top-1% alert budget</span>
+      <table id="benchTable"><thead><tr>
+        <th>Model</th><th>Type</th><th class="num">PR-AUC</th><th class="num">ROC-AUC</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Fit (s)</th><th class="num">Score ms / 1k</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card scroll" style="margin-top:14px">
+      <b>Review queue</b> <span class="muted" id="queueNote"></span>
+      <table id="queueTable"><thead><tr>
+        <th>Triage strategy</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Escalated</th><th class="num">Latency / case</th><th class="num">Tool calls</th>
+      </tr></thead><tbody></tbody></table>
+      <div class="note">The rule-based auditor encodes the same fraud typology used by the synthetic generator, so it acts as an upper-bound <i>oracle</i> ablation, not a fair competitor. The LLM agent gets only the generic typology description in its system prompt.</div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Clark Jason Ngo · MS Data Science, City University of Seattle · DS 520 Data Mining · Synthetic data only; research and educational prototype.</div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const fmt = (x, d = 3) => x == null ? "–" : Number(x).toFixed(d);
+const money = x => Number(x).toLocaleString(undefined, { maximumFractionDigits: 0 });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SERIES = ["--s1", "--s2", "--s3", "--s4"];
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+
+fetch("data/results.json").then(r => r.json()).then(render).catch(err => {
+  $("#stats").innerHTML = `<div class="card">Could not load data/results.json. Run <code>python -m src.pipeline</code>. (${esc(err)})</div>`;
+});
+
+function render(d) {
+  const m = d.meta, q = d.review_queue;
+  const best = d.benchmarks.reduce((a, b) => b.pr_auc > a.pr_auc ? b : a);
+  const ifr = d.benchmarks.find(b => b.name === "Isolation Forest");
+  const agent = q.llm || q.heuristic;
+  $("#stats").innerHTML = [
+    [m.n_txns.toLocaleString(), "transactions"],
+    [(m.fraud_rate * 100).toFixed(2) + "%", "fraud rate"],
+    [fmt(ifr.pr_auc), "Isolation Forest PR-AUC"],
+    [fmt(best.pr_auc), best.name + " PR-AUC"],
+    [agent ? fmt(agent.precision, 2) : "–", (q.llm ? "LLM" : "rule") + " agent precision"],
+    [agent ? (agent.mean_latency_s < 0.1 ? "<0.1s" : agent.mean_latency_s.toFixed(1) + "s") : "–", "agent latency / case"],
+  ].map(([v, l]) => `<div class="card stat"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join("");
+  $("#metaLine").textContent = `Data: ${m.source} · train ${m.n_train.toLocaleString()} / test ${m.n_test.toLocaleString()} (${m.test_frauds} frauds) · LLM: ${m.llm_model || "none (heuristic only)"} · GBDT backend: ${m.gbdt_backend} · generated ${m.generated_at}`;
+
+  renderExplorer(d.cases);
+  renderBench(d);
+}
+
+function verdictOf(c) {
+  const r = c.llm || c.heuristic;
+  return r ? r.report.verdict : null;
+}
+
+function renderExplorer(cases) {
+  const tb = $("#caseTable tbody");
+  tb.innerHTML = cases.map((c, i) => {
+    const v = verdictOf(c), s = c.case.model_scores["Isolation Forest"];
+    return `<tr data-i="${i}">
+      <td>${c.rank}</td><td><code>${c.case.case_id}</code></td><td>${c.case.type}</td>
+      <td class="num">${money(c.case.amount)}</td>
+      <td><div class="bar" title="${fmt(s, 4)}"><i style="width:${(s * 100).toFixed(1)}%"></i></div></td>
+      <td>${v ? `<span class="pill ${v}">${v}</span>` : `<span class="pill none">not audited</span>`}</td>
+      <td>${c.is_fraud ? "fraud" : "legit"}</td></tr>`;
+  }).join("");
+  tb.onclick = e => { const tr = e.target.closest("tr"); if (tr) select(+tr.dataset.i); };
+  function select(i) {
+    tb.querySelectorAll("tr").forEach(tr => tr.classList.toggle("sel", +tr.dataset.i === i));
+    showCase(cases[i]);
+  }
+  select(0);
+}
+
+function showCase(c) {
+  const k = c.case, engines = ["llm", "heuristic"].filter(e => c[e]);
+  let eng = engines[0];
+  const el = $("#detail");
+  function draw() {
+    const res = eng && c[eng];
+    el.innerHTML = `
+      <h3>${k.case_id} · ${k.type} ${money(k.amount)}</h3>
+      <div class="muted">Ground truth: <b>${c.is_fraud ? "fraud" : "legitimate"}</b> · alert rank ${c.rank}</div>
+      <dl class="kv">
+        <dt>origin</dt><dd>${k.origin} (${money(k.origin_balance_before)} → ${money(k.origin_balance_after)})</dd>
+        <dt>destination</dt><dd>${k.destination}</dd>
+        <dt>step</dt><dd>${k.step} (hour ${k.step % 24})</dd>
+        ${Object.entries(k.model_scores).map(([n, v]) => `<dt>${esc(n)}</dt><dd>${fmt(v, 3)}</dd>`).join("")}
+        ${Object.entries(k.top_signals).map(([n, v]) => `<dt>${esc(n)}</dt><dd>${fmt(v, 3)}</dd>`).join("")}
+      </dl>
+      ${engines.length ? `<div class="tabs">${engines.map(e => `<button data-e="${e}" class="${e === eng ? "on" : ""}">${e === "llm" ? "LLM agent (" + esc(c.llm.model) + ")" : "Rule-based ablation"}</button>`).join("")}</div>` : `<p class="muted">Not in the audited queue.</p>`}
+      ${res ? `
+        <div><span class="pill ${res.report.verdict}">${res.report.verdict}</span>
+          <span class="muted">confidence ${fmt(res.report.confidence, 2)} · ${res.report.typology} · ${res.report.recommended_action} · ${res.latency_s < 0.1 ? "<0.1" : res.latency_s.toFixed(1)}s</span></div>
+        <p style="font-size:14px">${esc(res.report.summary)}</p>
+        <ul class="ev">${res.report.evidence.map(e => `<li class="${e.weight}"><code>${esc(e.signal)}</code> · ${esc(e.observation)}</li>`).join("")}</ul>
+        <b style="font-size:13px">Tool trace</b>
+        <div class="trace">${res.tool_trace.map(t => `<div><code>${esc(t.tool)}(${esc(JSON.stringify(t.args))})</code><br>${esc(t.result_preview)}…</div>`).join("") || "<div>no tool calls</div>"}</div>` : ""}`;
+    el.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { eng = b.dataset.e; draw(); });
+  }
+  draw();
+}
+
+function renderBench(d) {
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const B = d.benchmarks;
+  $("#benchTable tbody").innerHTML = B.map(b => `<tr><td><b>${esc(b.name)}</b></td><td>${b.kind}</td>
+    <td class="num">${fmt(b.pr_auc)}</td><td class="num">${fmt(b.roc_auc)}</td><td class="num">${fmt(b.precision)}</td>
+    <td class="num">${fmt(b.recall)}</td><td class="num">${fmt(b.f1)}</td><td class="num">${b.fit_seconds ? fmt(b.fit_seconds, 2) : "–"}</td><td class="num">${b.score_ms_per_1k ? fmt(b.score_ms_per_1k, 2) : "–"}</td></tr>`).join("");
+
+  // Horizontal bars: PR-AUC per model (single measure, single hue)
+  const W = 460, rowH = 34, padL = 150, H = B.length * rowH + 24;
+  const x = v => padL + v * (W - padL - 40);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="PR-AUC by model"><g class="grid">`;
+  [0, .25, .5, .75, 1].forEach(t => svg += `<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H - 18}"/><text x="${x(t)}" y="${H - 4}" text-anchor="middle">${t}</text>`);
+  svg += `</g>`;
+  B.forEach((b, i) => {
+    const y = i * rowH + 6;
+    svg += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end">${esc(b.name)}</text>
+      <rect class="hit" data-i="${i}" x="${padL}" y="${y}" width="${W - padL}" height="${rowH - 6}" fill="transparent"/>
+      <rect x="${padL}" y="${y + 4}" width="${Math.max(x(b.pr_auc) - padL, 2)}" height="14" rx="4" fill="${css("--s1")}" pointer-events="none"/>
+      <text x="${x(b.pr_auc) + 6}" y="${y + 15}" pointer-events="none">${fmt(b.pr_auc)}</text>`;
+  });
+  $("#barChart").innerHTML = svg + `</svg>`;
+  $("#barChart").querySelectorAll(".hit").forEach(r => {
+    const b = B[+r.dataset.i];
+    r.onmousemove = e => showTip(e, `<b>${esc(b.name)}</b><br>PR-AUC ${fmt(b.pr_auc)} · F1 ${fmt(b.f1)}`);
+    r.onmouseleave = hideTip;
+  });
+
+  // PR curves
+  const names = Object.keys(d.pr_curves), PW = 460, PH = 280, l = 40, r = 12, t = 10, bt = 32;
+  const px = v => l + v * (PW - l - r), py = v => t + (1 - v) * (PH - t - bt);
+  let p = `<svg viewBox="0 0 ${PW} ${PH}" width="100%" role="img" aria-label="Precision-recall curves"><g class="grid">`;
+  [0, .5, 1].forEach(v => p += `<line x1="${l}" x2="${PW - r}" y1="${py(v)}" y2="${py(v)}"/><text x="${l - 6}" y="${py(v) + 4}" text-anchor="end">${v}</text><text x="${px(v)}" y="${PH - 14}" text-anchor="middle">${v}</text>`);
+  p += `</g><text x="${(PW + l) / 2}" y="${PH - 1}" text-anchor="middle">recall</text>`;
+  names.forEach((n, i) => {
+    const pts = d.pr_curves[n].map(o => `${px(o.recall).toFixed(1)},${py(o.precision).toFixed(1)}`).join(" ");
+    p += `<polyline points="${pts}" fill="none" stroke="${css(SERIES[i % 4])}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  p += `<line id="cross" x1="0" x2="0" y1="${t}" y2="${PH - bt}" stroke="${css("--fg-3")}" stroke-dasharray="3 3" opacity="0"/>
+        <rect id="prHit" x="${l}" y="${t}" width="${PW - l - r}" height="${PH - t - bt}" fill="transparent"/></svg>`;
+  $("#prChart").innerHTML = p;
+  $("#prLegend").innerHTML = names.map((n, i) => `<span><i style="background:var(${SERIES[i % 4]})"></i>${esc(n)}</span>`).join("");
+  const svgEl = $("#prChart svg"), cross = $("#cross");
+  $("#prHit").onmousemove = e => {
+    const pt = svgEl.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const loc = pt.matrixTransform(svgEl.getScreenCTM().inverse());
+    const rec = Math.min(1, Math.max(0, (loc.x - l) / (PW - l - r)));
+    cross.setAttribute("x1", px(rec)); cross.setAttribute("x2", px(rec)); cross.setAttribute("opacity", 1);
+    const rows = names.map(n => {
+      const c = d.pr_curves[n].filter(o => o.recall >= rec);
+      const best = c.length ? Math.max(...c.map(o => o.precision)) : 0;
+      return `${esc(n)}: ${fmt(best, 2)}`;
+    });
+    showTip(e, `<b>recall ≥ ${rec.toFixed(2)}</b><br>precision<br>${rows.join("<br>")}`);
+  };
+  $("#prHit").onmouseleave = () => { hideTip(); cross.setAttribute("opacity", 0); };
+
+  // Review queue
+  const q = d.review_queue;
+  $("#queueNote").textContent = `· top ${q.n} Isolation Forest alerts (${q.positives} true frauds). Agent “positive” = verdict FRAUD; SUSPICIOUS = escalated to a human.`;
+  const rows = [["Accept every detector alert", q.detector_only, null]];
+  if (q.llm) rows.push([`LLM agent (${d.meta.llm_model})`, q.llm, q.llm]);
+  if (q.heuristic) rows.push(["Rule-based auditor (oracle ablation)", q.heuristic, q.heuristic]);
+  $("#queueTable tbody").innerHTML = rows.map(([n, s, a]) => `<tr><td><b>${esc(n)}</b></td>
+    <td class="num">${fmt(s.precision, 2)}</td><td class="num">${fmt(s.recall, 2)}</td><td class="num">${fmt(s.f1, 2)}</td>
+    <td class="num">${a ? a.escalated : "–"}</td><td class="num">${a ? (a.mean_latency_s < 0.1 ? "<0.1s" : a.mean_latency_s.toFixed(1) + "s") : "–"}</td>
+    <td class="num">${a ? fmt(a.mean_tool_calls, 1) : "–"}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

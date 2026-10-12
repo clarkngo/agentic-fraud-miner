@@ -1,0 +1,4029 @@
+{
+ "meta": {
+  "title": "Agentic Fraud Mining",
+  "generated_at": "2026-10-12T13:56:00",
+  "source": "synthetic",
+  "n_txns": 27632,
+  "fraud_rate": 0.006369426751592357,
+  "n_train": 19355,
+  "n_test": 8277,
+  "test_frauds": 60,
+  "flag_rate": 0.01,
+  "llm_model": "qwen2.5:7b",
+  "gbdt_backend": "sklearn-hgb"
+ },
+ "features": [
+  {
+   "name": "log_amount",
+   "description": "log(1 + amount)"
+  },
+  {
+   "name": "balance_drain_ratio",
+   "description": "amount / origin balance before the transaction (clipped to 0-1.5)"
+  },
+  {
+   "name": "orig_zeroed",
+   "description": "1 if the origin balance is emptied by this transaction"
+  },
+  {
+   "name": "orig_balance_error",
+   "description": "signed-log of (old - amount - new) origin balance; non-zero = ledger mismatch"
+  },
+  {
+   "name": "dest_balance_error",
+   "description": "signed-log of (old + amount - new) destination balance"
+  },
+  {
+   "name": "dest_was_empty",
+   "description": "1 if a non-merchant destination had zero balance before receipt"
+  },
+  {
+   "name": "velocity_24h",
+   "description": "number of transactions by the origin in the preceding 24 steps"
+  },
+  {
+   "name": "amount_zscore",
+   "description": "amount vs the origin's own prior mean/std (expanding window)"
+  },
+  {
+   "name": "dest_fan_in_24h",
+   "description": "transactions received by the destination in the preceding 24 steps"
+  },
+  {
+   "name": "hour_of_day",
+   "description": "step mod 24"
+  },
+  {
+   "name": "type_TRANSFER",
+   "description": "one-hot transaction type"
+  },
+  {
+   "name": "type_CASH_OUT",
+   "description": "one-hot transaction type"
+  },
+  {
+   "name": "type_PAYMENT",
+   "description": "one-hot transaction type"
+  },
+  {
+   "name": "type_CASH_IN",
+   "description": "one-hot transaction type"
+  },
+  {
+   "name": "type_DEBIT",
+   "description": "one-hot transaction type"
+  }
+ ],
+ "benchmarks": [
+  {
+   "name": "Isolation Forest",
+   "kind": "unsupervised",
+   "pr_auc": 0.4851886708826213,
+   "roc_auc": 0.9832826254513001,
+   "precision": 0.3855421686746988,
+   "recall": 0.5333333333333333,
+   "f1": 0.44755244755244755,
+   "flagged": 83,
+   "fit_seconds": 0.474,
+   "score_ms_per_1k": 17.64
+  },
+  {
+   "name": "Local Outlier Factor",
+   "kind": "unsupervised",
+   "pr_auc": 0.01699677011940513,
+   "roc_auc": 0.6610705448054846,
+   "precision": 0.03614457831325301,
+   "recall": 0.05,
+   "f1": 0.04195804195804196,
+   "flagged": 83,
+   "fit_seconds": 0.604,
+   "score_ms_per_1k": 35.746
+  },
+  {
+   "name": "HistGradientBoosting",
+   "kind": "supervised",
+   "pr_auc": 0.9571320135526918,
+   "roc_auc": 0.9996460589834084,
+   "precision": 0.6941176470588235,
+   "recall": 0.9833333333333333,
+   "f1": 0.8137931034482758,
+   "flagged": 85,
+   "fit_seconds": 0.912,
+   "score_ms_per_1k": 0.84
+  },
+  {
+   "name": "IF + LOF ensemble",
+   "kind": "unsupervised",
+   "pr_auc": 0.15801324833371816,
+   "roc_auc": 0.9089418279177316,
+   "precision": 0.1927710843373494,
+   "recall": 0.26666666666666666,
+   "f1": 0.22377622377622378,
+   "flagged": 83,
+   "fit_seconds": 0.0,
+   "score_ms_per_1k": 0.0
+  }
+ ],
+ "pr_curves": {
+  "Isolation Forest": [
+   {
+    "recall": 1.0,
+    "precision": 0.0072
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0074
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0075
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0076
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0078
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0079
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0081
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0082
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0084
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0086
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0087
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0089
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0091
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0093
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0095
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0097
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0099
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0102
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0104
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0107
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.011
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0112
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0115
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0119
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0122
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0126
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0129
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0133
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0138
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0142
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0147
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0153
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0158
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0164
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0171
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0178
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0186
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0195
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0204
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0214
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0225
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0238
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0252
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0268
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0286
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0306
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0329
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0357
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0389
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0428
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0476
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0535
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0612
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0713
+   },
+   {
+    "recall": 0.9833,
+    "precision": 0.0842
+   },
+   {
+    "recall": 0.95,
+    "precision": 0.1016
+   },
+   {
+    "recall": 0.8833,
+    "precision": 0.1259
+   },
+   {
+    "recall": 0.7,
+    "precision": 0.1495
+   },
+   {
+    "recall": 0.65,
+    "precision": 0.2766
+   },
+   {
+    "recall": 0.0,
+    "precision": 1.0
+   }
+  ],
+  "Local Outlier Factor": [
+   {
+    "recall": 1.0,
+    "precision": 0.0072
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0074
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0075
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0077
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0078
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.008
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0081
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0083
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0084
+   },
+   {
+    "recall": 0.9833,
+    "precision": 0.0085
+   },
+   {
+    "recall": 0.9833,
+    "precision": 0.0087
+   },
+   {
+    "recall": 0.9833,
+    "precision": 0.0089
+   },
+   {
+    "recall": 0.95,
+    "precision": 0.0087
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0086
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0088
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.009
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0092
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0095
+   },
+   {
+    "recall": 0.9,
+    "precision": 0.0095
+   },
+   {
+    "recall": 0.9,
+    "precision": 0.0098
+   },
+   {
+    "recall": 0.8667,
+    "precision": 0.0096
+   },
+   {
+    "recall": 0.85,
+    "precision": 0.0097
+   },
+   {
+    "recall": 0.8167,
+    "precision": 0.0096
+   },
+   {
+    "recall": 0.8167,
+    "precision": 0.0098
+   },
+   {
+    "recall": 0.8167,
+    "precision": 0.0101
+   },
+   {
+    "recall": 0.7833,
+    "precision": 0.01
+   },
+   {
+    "recall": 0.7833,
+    "precision": 0.0103
+   },
+   {
+    "recall": 0.7833,
+    "precision": 0.0106
+   },
+   {
+    "recall": 0.7667,
+    "precision": 0.0107
+   },
+   {
+    "recall": 0.7333,
+    "precision": 0.0106
+   },
+   {
+    "recall": 0.7333,
+    "precision": 0.011
+   },
+   {
+    "recall": 0.7333,
+    "precision": 0.0114
+   },
+   {
+    "recall": 0.6333,
+    "precision": 0.0102
+   },
+   {
+    "recall": 0.6167,
+    "precision": 0.0103
+   },
+   {
+    "recall": 0.6,
+    "precision": 0.0104
+   },
+   {
+    "recall": 0.5667,
+    "precision": 0.0103
+   },
+   {
+    "recall": 0.5,
+    "precision": 0.0094
+   },
+   {
+    "recall": 0.4833,
+    "precision": 0.0095
+   },
+   {
+    "recall": 0.4833,
+    "precision": 0.01
+   },
+   {
+    "recall": 0.4667,
+    "precision": 0.0101
+   },
+   {
+    "recall": 0.4333,
+    "precision": 0.0099
+   },
+   {
+    "recall": 0.4333,
+    "precision": 0.0105
+   },
+   {
+    "recall": 0.4333,
+    "precision": 0.0111
+   },
+   {
+    "recall": 0.4333,
+    "precision": 0.0118
+   },
+   {
+    "recall": 0.4333,
+    "precision": 0.0125
+   },
+   {
+    "recall": 0.3833,
+    "precision": 0.0119
+   },
+   {
+    "recall": 0.3667,
+    "precision": 0.0122
+   },
+   {
+    "recall": 0.3667,
+    "precision": 0.0133
+   },
+   {
+    "recall": 0.3667,
+    "precision": 0.0145
+   },
+   {
+    "recall": 0.3333,
+    "precision": 0.0145
+   },
+   {
+    "recall": 0.3167,
+    "precision": 0.0153
+   },
+   {
+    "recall": 0.3,
+    "precision": 0.0163
+   },
+   {
+    "recall": 0.2833,
+    "precision": 0.0176
+   },
+   {
+    "recall": 0.2833,
+    "precision": 0.0205
+   },
+   {
+    "recall": 0.25,
+    "precision": 0.0217
+   },
+   {
+    "recall": 0.2,
+    "precision": 0.0217
+   },
+   {
+    "recall": 0.1667,
+    "precision": 0.0241
+   },
+   {
+    "recall": 0.15,
+    "precision": 0.0325
+   },
+   {
+    "recall": 0.1,
+    "precision": 0.0432
+   },
+   {
+    "recall": 0.0,
+    "precision": 1.0
+   }
+  ],
+  "HistGradientBoosting": [
+   {
+    "recall": 1.0,
+    "precision": 0.0072
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0073
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0073
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0074
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0074
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0075
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0075
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0076
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0077
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0077
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0078
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0082
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0083
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0083
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0358
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0366
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0386
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0403
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.042
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0429
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0491
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0542
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0567
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0582
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0599
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0626
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0664
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0688
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0721
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0734
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0756
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0776
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0801
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0829
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0889
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0927
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1036
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1093
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1224
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1277
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1364
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1429
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1562
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.169
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1791
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.1929
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.2083
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.2281
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.2532
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.2791
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.303
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.3297
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.3896
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.531
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.6122
+   },
+   {
+    "recall": 0.9667,
+    "precision": 0.7532
+   },
+   {
+    "recall": 0.8667,
+    "precision": 0.8525
+   },
+   {
+    "recall": 0.7333,
+    "precision": 0.9778
+   },
+   {
+    "recall": 0.4,
+    "precision": 1.0
+   },
+   {
+    "recall": 0.0,
+    "precision": 1.0
+   }
+  ],
+  "IF + LOF ensemble": [
+   {
+    "recall": 1.0,
+    "precision": 0.0072
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0074
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0075
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0076
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0077
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0078
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0079
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0081
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0082
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0084
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0086
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0087
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0089
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0091
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0092
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0094
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0096
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0098
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0101
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0103
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0106
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0109
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0111
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0114
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0118
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0121
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0125
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0129
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0133
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0138
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0143
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0149
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0155
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0162
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0168
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0176
+   },
+   {
+    "recall": 1.0,
+    "precision": 0.0185
+   },
+   {
+    "recall": 0.9833,
+    "precision": 0.0192
+   },
+   {
+    "recall": 0.9667,
+    "precision": 0.02
+   },
+   {
+    "recall": 0.9667,
+    "precision": 0.0212
+   },
+   {
+    "recall": 0.9333,
+    "precision": 0.0218
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0228
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0244
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0262
+   },
+   {
+    "recall": 0.9167,
+    "precision": 0.0282
+   },
+   {
+    "recall": 0.8667,
+    "precision": 0.0289
+   },
+   {
+    "recall": 0.8333,
+    "precision": 0.0302
+   },
+   {
+    "recall": 0.8333,
+    "precision": 0.033
+   },
+   {
+    "recall": 0.8,
+    "precision": 0.035
+   },
+   {
+    "recall": 0.7833,
+    "precision": 0.0379
+   },
+   {
+    "recall": 0.7667,
+    "precision": 0.0417
+   },
+   {
+    "recall": 0.7333,
+    "precision": 0.0451
+   },
+   {
+    "recall": 0.7,
+    "precision": 0.0499
+   },
+   {
+    "recall": 0.55,
+    "precision": 0.0459
+   },
+   {
+    "recall": 0.4667,
+    "precision": 0.0476
+   },
+   {
+    "recall": 0.4333,
+    "precision": 0.0564
+   },
+   {
+    "recall": 0.3833,
+    "precision": 0.0663
+   },
+   {
+    "recall": 0.35,
+    "precision": 0.0917
+   },
+   {
+    "recall": 0.3,
+    "precision": 0.1565
+   },
+   {
+    "recall": 0.0,
+    "precision": 1.0
+   }
+  ]
+ },
+ "review_queue": {
+  "n": 16,
+  "positives": 12,
+  "detector_only": {
+   "precision": 0.75,
+   "recall": 1.0,
+   "f1": 0.8571428571428571,
+   "tp": 12,
+   "fp": 4,
+   "fn": 0
+  },
+  "heuristic": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "tp": 12,
+   "fp": 0,
+   "fn": 0,
+   "escalated": 4,
+   "lenient_fraud_or_suspicious": {
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.8571428571428571,
+    "tp": 12,
+    "fp": 4,
+    "fn": 0
+   },
+   "mean_latency_s": 0.019725,
+   "mean_tool_calls": 2.0
+  },
+  "llm": {
+   "precision": 1.0,
+   "recall": 0.4166666666666667,
+   "f1": 0.5882352941176471,
+   "tp": 5,
+   "fp": 0,
+   "fn": 7,
+   "escalated": 11,
+   "lenient_fraud_or_suspicious": {
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.8571428571428571,
+    "tp": 12,
+    "fp": 4,
+    "fn": 0
+   },
+   "mean_latency_s": 135.84562499999998,
+   "mean_tool_calls": 3.25
+  }
+ },
+ "cases": [
+  {
+   "rank": 1,
+   "case": {
+    "case_id": "CASE-021051",
+    "txn_id": 21051,
+    "step": 549,
+    "type": "TRANSFER",
+    "amount": 14867.67,
+    "origin": "acct_03426dd4",
+    "destination": "acct_52434e4d",
+    "origin_balance_before": 14867.67,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 1.0,
+     "Local Outlier Factor": 0.5462,
+     "HistGradientBoosting": 0.9999
+    },
+    "top_signals": {
+     "amount_zscore": 50.0,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.607,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 1.0,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-021051",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 14,868 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 14,868 vs prior max 373",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_03426dd4"
+      },
+      "result_preview": "{\"account_id\": \"acct_03426dd4\", \"outgoing_txns\": 4, \"incoming_txns\": 5, \"first_seen_step\": 32, \"prior_mean_amount\": 285.33, \"prior_max_amount\": 373.15, \"types_used\": {\"PAYMENT\": 2, \"CASH_OUT\": 1, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_52434e4d",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_52434e4d\", \"incoming_txns\": 5, \"distinct_senders\": 4, \"outgoing_types\": {\"CASH_OUT\": 5}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0081,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-021051",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The transaction from account `acct_03426dd4` to account `acct_52434e4d` is highly suspicious. The transaction drained the entire balance of `acct_03426dd4` (14867.67) and the receiving account `acct_52434e4d` immediately moved the funds onward, consistent with mule-like behavior.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "{\"value\": 1.0, \"description\": \"The account was completely drained.\"}",
+       "weight": "strong"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "{\"value\": 50.0, \"description\": \"The transaction amount is extremely high, indicating an anomaly.\"}",
+       "weight": "strong"
+      },
+      {
+       "signal": "model_scores",
+       "observation": "{\"Isolation Forest\": 1.0, \"Local Outlier Factor\": 0.5462, \"HistGradientBoosting\": 0.9999}",
+       "weight": "moderate"
+      },
+      {
+       "signal": "transaction_history",
+       "observation": "The transaction history shows a pattern of draining and immediate onward movement, consistent with fraudulent activity.",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "MONITOR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_03426dd4",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 32, \"type\": \"CASH_IN\", \"amount\": 119.3, \"direction\": \"in\", \"counterparty\": \"acct_41c27846\", \"balance_before\": 15231.37, \"balance_after\": 15231.37}, {\"step\": 114, \"type\": \"PAYMENT\", \"amount\": 345.61, \"direction\": \"out\", \"counterpar"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_03426dd4"
+      },
+      "result_preview": "{\"account_id\": \"acct_03426dd4\", \"outgoing_txns\": 4, \"incoming_txns\": 5, \"first_seen_step\": 32, \"prior_mean_amount\": 285.33, \"prior_max_amount\": 373.15, \"types_used\": {\"PAYMENT\": 2, \"CASH_OUT\": 1, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "aggregate_transactions",
+      "args": {
+       "account_id": "acct_03426dd4",
+       "group_by": "type",
+       "metric": "count"
+      },
+      "result_preview": "{\"PAYMENT\": 2.0, \"CASH_OUT\": 1.0, \"TRANSFER\": 1.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_52434e4d",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_52434e4d\", \"incoming_txns\": 5, \"distinct_senders\": 4, \"outgoing_types\": {\"CASH_OUT\": 5}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 103.64,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 2,
+   "case": {
+    "case_id": "CASE-026609",
+    "txn_id": 26609,
+    "step": 693,
+    "type": "TRANSFER",
+    "amount": 4735.74,
+    "origin": "acct_dcf39c0a",
+    "destination": "acct_37f7eeaf",
+    "origin_balance_before": 4735.74,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9999,
+     "Local Outlier Factor": 0.5424,
+     "HistGradientBoosting": 0.9998
+    },
+    "top_signals": {
+     "amount_zscore": 50.0,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 8.463,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9999,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-026609",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 4,736 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 4,736 vs prior max 227",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_dcf39c0a"
+      },
+      "result_preview": "{\"account_id\": \"acct_dcf39c0a\", \"outgoing_txns\": 3, \"incoming_txns\": 8, \"first_seen_step\": 182, \"prior_mean_amount\": 207.74, \"prior_max_amount\": 227.35, \"types_used\": {\"PAYMENT\": 2, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_37f7eeaf",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_37f7eeaf\", \"incoming_txns\": 2, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 2}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0137,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-026609",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.9999,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The transaction drained the entire balance of the account (acct_dcf39c0a) of $4735.74, which is consistent with the `ACCOUNT_TAKEOVER_DRAIN` typology. The `balance_drain_ratio` is 1.0, indicating the account was completely drained. The `amount_zscore` of 50.0 is extremely high, suggesting this transaction is far outside the norm for this account. The counterparty (acct_37f7eeaf) immediately cashed out the received funds, which is consistent with the `MULE_CASH_OUT` typology.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "50.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "orig_zeroed",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "counterparty_flow_share_of_receipts_moved_onward_within_window",
+       "observation": "1.0",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "REQUEST_HUMAN_REVIEW"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_dcf39c0a",
+       "last_n": 5
+      },
+      "result_preview": "[{\"step\": 462, \"type\": \"CASH_OUT\", \"amount\": 55.87, \"direction\": \"in\", \"counterparty\": \"acct_95107556\", \"balance_before\": 4720.11, \"balance_after\": 4775.98}, {\"step\": 540, \"type\": \"CASH_OUT\", \"amount\": 187.11, \"direction\": \"in\", \"counterpar"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_dcf39c0a"
+      },
+      "result_preview": "{\"account_id\": \"acct_dcf39c0a\", \"outgoing_txns\": 3, \"incoming_txns\": 8, \"first_seen_step\": 182, \"prior_mean_amount\": 207.74, \"prior_max_amount\": 227.35, \"types_used\": {\"PAYMENT\": 2, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_37f7eeaf",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_37f7eeaf\", \"incoming_txns\": 2, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 2}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 107.89,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 3,
+   "case": {
+    "case_id": "CASE-023045",
+    "txn_id": 23045,
+    "step": 604,
+    "type": "TRANSFER",
+    "amount": 15212.68,
+    "origin": "acct_4f78101f",
+    "destination": "acct_52434e4d",
+    "origin_balance_before": 15212.68,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9998,
+     "Local Outlier Factor": 0.5468,
+     "HistGradientBoosting": 0.9984
+    },
+    "top_signals": {
+     "amount_zscore": 50.0,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.63,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9998,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-023045",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 15,213 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 15,213 vs prior max 423",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_4f78101f"
+      },
+      "result_preview": "{\"account_id\": \"acct_4f78101f\", \"outgoing_txns\": 6, \"incoming_txns\": 7, \"first_seen_step\": 79, \"prior_mean_amount\": 223.64, \"prior_max_amount\": 422.98, \"types_used\": {\"CASH_OUT\": 3, \"CASH_IN\": 1, \"PAYMENT\": 1, \"TRANSFER\": 1}, \"latest_balanc"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_52434e4d",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_52434e4d\", \"incoming_txns\": 6, \"distinct_senders\": 5, \"outgoing_types\": {\"CASH_OUT\": 6}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0344,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-023045",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.9998,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction is a large transfer of 15212.68 from acct_4f78101f to acct_52434e4d, completely draining the origin account. The transaction is flagged by high model scores (Isolation Forest: 0.9998, HistGradientBoosting: 0.9984) and exhibits a balance drain ratio of 1.0. The account history shows a pattern of CASH_OUT transactions, consistent with mule behavior, but the recent transaction is more indicative of an ACCOUNT_TAKEOVER_DRAIN. The destination account (acct_52434e4d) has a high share of receipts moved onward, further supporting the mule account behavior.",
+     "evidence": [
+      {
+       "signal": "amount_zscore",
+       "observation": "> 50.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "model_scores",
+       "observation": "Isolation Forest: 0.9998, HistGradientBoosting: 0.9984",
+       "weight": "strong"
+      },
+      {
+       "signal": "account_history",
+       "observation": "6 outgoing transactions, 7 incoming transactions, prior mean amount 223.64, prior max amount 422.98",
+       "weight": "moderate"
+      },
+      {
+       "signal": "counterparty_flow",
+       "observation": "6 incoming transactions, 5 distinct senders, 6 outgoing CASH_OUT transactions",
+       "weight": "moderate"
+      }
+     ],
+     "recommended_action": "MONITOR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_4f78101f",
+       "last_n": 5
+      },
+      "result_preview": "[{\"step\": 484, \"type\": \"CASH_OUT\", \"amount\": 389.6, \"direction\": \"in\", \"counterparty\": \"acct_8c4c2ff1\", \"balance_before\": 14581.52, \"balance_after\": 14971.12}, {\"step\": 537, \"type\": \"CASH_OUT\", \"amount\": 70.59, \"direction\": \"in\", \"counterpa"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_4f78101f"
+      },
+      "result_preview": "{\"account_id\": \"acct_4f78101f\", \"outgoing_txns\": 6, \"incoming_txns\": 7, \"first_seen_step\": 79, \"prior_mean_amount\": 223.64, \"prior_max_amount\": 422.98, \"types_used\": {\"CASH_OUT\": 3, \"CASH_IN\": 1, \"PAYMENT\": 1, \"TRANSFER\": 1}, \"latest_balanc"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_52434e4d",
+       "window_steps": 10
+      },
+      "result_preview": "{\"account_id\": \"acct_52434e4d\", \"incoming_txns\": 6, \"distinct_senders\": 5, \"outgoing_types\": {\"CASH_OUT\": 6}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 141.36,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 4,
+   "case": {
+    "case_id": "CASE-025802",
+    "txn_id": 25802,
+    "step": 677,
+    "type": "TRANSFER",
+    "amount": 14375.04,
+    "origin": "acct_6955ca52",
+    "destination": "acct_a6486ff6",
+    "origin_balance_before": 14375.04,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9996,
+     "Local Outlier Factor": 0.5464,
+     "HistGradientBoosting": 0.9983
+    },
+    "top_signals": {
+     "amount_zscore": 50.0,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.573,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9996,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-025802",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 14,375 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 14,375 vs prior max 390",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_6955ca52"
+      },
+      "result_preview": "{\"account_id\": \"acct_6955ca52\", \"outgoing_txns\": 6, \"incoming_txns\": 8, \"first_seen_step\": 38, \"prior_mean_amount\": 219.72, \"prior_max_amount\": 390.27, \"types_used\": {\"TRANSFER\": 3, \"PAYMENT\": 2, \"CASH_IN\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_a6486ff6",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_a6486ff6\", \"incoming_txns\": 4, \"distinct_senders\": 4, \"outgoing_types\": {\"CASH_OUT\": 4}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0146,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-025802",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction involves a large transfer of $14,375.04 from account 'acct_6955ca52' to account 'acct_a6486ff6', which completely drained the origin account. The receiving account exhibited typical 'MULE_CASH_OUT' behavior by quickly moving the funds out. This transaction aligns with the 'ACCOUNT_TAKEOVER_DRAIN' and 'MULE_CASH_OUT' typologies.",
+     "evidence": [
+      {
+       "signal": "amount_zscore",
+       "observation": "The transaction amount of $14,375.04 is 50 standard deviations above the mean, indicating an unusually large transaction.",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "The balance drain ratio is 1.0, meaning the account was completely drained by this transaction.",
+       "weight": "strong"
+      },
+      {
+       "signal": "model_scores",
+       "observation": "The Isolation Forest score is 0.9996, the Local Outlier Factor score is 0.5464, and the HistGradientBoosting score is 0.9983, indicating a high likelihood of fraud.",
+       "weight": "moderate"
+      },
+      {
+       "signal": "account_profile",
+       "observation": "The account 'acct_6955ca52' has a history of typical transaction amounts of $219.72, and the latest transaction is significantly higher, draining the account.",
+       "weight": "strong"
+      },
+      {
+       "signal": "counterparty_flow",
+       "observation": "The receiving account 'acct_a6486ff6' received the funds and quickly moved them out, consistent with 'MULE_CASH_OUT' behavior.",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "CLEAR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_6955ca52",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 274, \"type\": \"CASH_IN\", \"amount\": 295.93, \"direction\": \"in\", \"counterparty\": \"acct_099cb50f\", \"balance_before\": 14500.33, \"balance_after\": 14500.33}, {\"step\": 293, \"type\": \"PAYMENT\", \"amount\": 278.06, \"direction\": \"out\", \"counterp"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_6955ca52"
+      },
+      "result_preview": "{\"account_id\": \"acct_6955ca52\", \"outgoing_txns\": 6, \"incoming_txns\": 8, \"first_seen_step\": 38, \"prior_mean_amount\": 219.72, \"prior_max_amount\": 390.27, \"types_used\": {\"TRANSFER\": 3, \"PAYMENT\": 2, \"CASH_IN\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_a6486ff6",
+       "window_steps": 10
+      },
+      "result_preview": "{\"account_id\": \"acct_a6486ff6\", \"incoming_txns\": 4, \"distinct_senders\": 4, \"outgoing_types\": {\"CASH_OUT\": 4}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 126.71,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 5,
+   "case": {
+    "case_id": "CASE-026254",
+    "txn_id": 26254,
+    "step": 686,
+    "type": "TRANSFER",
+    "amount": 9648.15,
+    "origin": "acct_54ae10c4",
+    "destination": "acct_a2c03e7b",
+    "origin_balance_before": 9648.15,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9995,
+     "Local Outlier Factor": 0.5446,
+     "HistGradientBoosting": 0.9995
+    },
+    "top_signals": {
+     "amount_zscore": 50.0,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.175,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9995,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-026254",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 9,648 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 9,648 vs prior max 228",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_54ae10c4"
+      },
+      "result_preview": "{\"account_id\": \"acct_54ae10c4\", \"outgoing_txns\": 7, \"incoming_txns\": 6, \"first_seen_step\": 18, \"prior_mean_amount\": 118.12, \"prior_max_amount\": 227.66, \"types_used\": {\"CASH_IN\": 2, \"TRANSFER\": 2, \"CASH_OUT\": 2, \"PAYMENT\": 1}, \"latest_balanc"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_a2c03e7b",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_a2c03e7b\", \"incoming_txns\": 6, \"distinct_senders\": 4, \"outgoing_types\": {\"CASH_OUT\": 6}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0097,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-026254",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.9995,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction involves a large transfer of $9,648.15 from account `acct_54ae10c4` to account `acct_a2c03e7b`, resulting in the complete draining of the origin account. The destination account quickly moved the funds onward, consistent with the `MULE_CASH_OUT` typology.",
+     "evidence": [
+      {
+       "signal": "amount_zscore",
+       "observation": "> 50.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "log_amount",
+       "observation": "9.175",
+       "weight": "strong"
+      },
+      {
+       "signal": "orig_zeroed",
+       "observation": "1.0",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "CLEAR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_54ae10c4",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 332, \"type\": \"CASH_OUT\", \"amount\": 393.44, \"direction\": \"in\", \"counterparty\": \"acct_34b064d8\", \"balance_before\": 9017.91, \"balance_after\": 9411.35}, {\"step\": 370, \"type\": \"TRANSFER\", \"amount\": 202.47, \"direction\": \"in\", \"counterpa"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_54ae10c4"
+      },
+      "result_preview": "{\"account_id\": \"acct_54ae10c4\", \"outgoing_txns\": 7, \"incoming_txns\": 6, \"first_seen_step\": 18, \"prior_mean_amount\": 118.12, \"prior_max_amount\": 227.66, \"types_used\": {\"CASH_IN\": 2, \"TRANSFER\": 2, \"CASH_OUT\": 2, \"PAYMENT\": 1}, \"latest_balanc"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_a2c03e7b",
+       "window_steps": 10
+      },
+      "result_preview": "{\"account_id\": \"acct_a2c03e7b\", \"incoming_txns\": 6, \"distinct_senders\": 4, \"outgoing_types\": {\"CASH_OUT\": 6}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 115.8,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 6,
+   "case": {
+    "case_id": "CASE-023159",
+    "txn_id": 23159,
+    "step": 607,
+    "type": "TRANSFER",
+    "amount": 10005.46,
+    "origin": "acct_2561ce70",
+    "destination": "acct_51ad235a",
+    "origin_balance_before": 10005.46,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9994,
+     "Local Outlier Factor": 0.5453,
+     "HistGradientBoosting": 0.9982
+    },
+    "top_signals": {
+     "amount_zscore": 50.0,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.211,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9994,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-023159",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 10,005 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 10,005 vs prior max 94",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_2561ce70"
+      },
+      "result_preview": "{\"account_id\": \"acct_2561ce70\", \"outgoing_txns\": 8, \"incoming_txns\": 10, \"first_seen_step\": 8, \"prior_mean_amount\": 44.97, \"prior_max_amount\": 94.01, \"types_used\": {\"PAYMENT\": 4, \"TRANSFER\": 2, \"CASH_IN\": 1, \"CASH_OUT\": 1}, \"latest_balance\""
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_51ad235a",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_51ad235a\", \"incoming_txns\": 1, \"distinct_senders\": 1, \"outgoing_types\": {\"CASH_OUT\": 1}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0107,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-023159",
+     "verdict": "FRAUD",
+     "confidence": 0.999,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The transaction involves a large transfer of 10005.46 from acct_2561ce70 to acct_51ad235a, completely draining the origin account. The receiving account immediately cashed out the funds, consistent with MULE_CASH_OUT behavior.",
+     "evidence": [
+      {
+       "signal": "amount_zscore",
+       "observation": "> 50.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "model_scores",
+       "observation": "Isolation Forest: 0.9994, Local Outlier Factor: 0.5453, HistGradientBoosting: 0.9982",
+       "weight": "moderate"
+      },
+      {
+       "signal": "account_history",
+       "observation": "Recent history shows typical behavior with CASH_IN and PAYMENTs, but the latest transaction drained the account.",
+       "weight": "moderate"
+      },
+      {
+       "signal": "counterparty_behavior",
+       "observation": "The receiving account received a single transaction and immediately cashed out the funds.",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_2561ce70",
+       "last_n": 5
+      },
+      "result_preview": "[{\"step\": 447, \"type\": \"TRANSFER\", \"amount\": 50.39, \"direction\": \"out\", \"counterparty\": \"acct_79ec6a42\", \"balance_before\": 9918.6, \"balance_after\": 9868.21}, {\"step\": 466, \"type\": \"CASH_IN\", \"amount\": 73.98, \"direction\": \"in\", \"counterparty"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_2561ce70"
+      },
+      "result_preview": "{\"account_id\": \"acct_2561ce70\", \"outgoing_txns\": 8, \"incoming_txns\": 10, \"first_seen_step\": 8, \"prior_mean_amount\": 44.97, \"prior_max_amount\": 94.01, \"types_used\": {\"PAYMENT\": 4, \"TRANSFER\": 2, \"CASH_IN\": 1, \"CASH_OUT\": 1}, \"latest_balance\""
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_51ad235a",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_51ad235a\", \"incoming_txns\": 1, \"distinct_senders\": 1, \"outgoing_types\": {\"CASH_OUT\": 1}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 132.2,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 7,
+   "case": {
+    "case_id": "CASE-026749",
+    "txn_id": 26749,
+    "step": 698,
+    "type": "TRANSFER",
+    "amount": 1879.57,
+    "origin": "acct_c89c42b2",
+    "destination": "acct_47bda4fb",
+    "origin_balance_before": 1879.57,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9993,
+     "Local Outlier Factor": 0.9692,
+     "HistGradientBoosting": 0.9979
+    },
+    "top_signals": {
+     "balance_drain_ratio": 0.999,
+     "amount_zscore": 4.064,
+     "velocity_24h": 3.0,
+     "dest_fan_in_24h": 2.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9993,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-026749",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 1,880 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 1,880 vs prior max 1,880",
+       "weight": "weak"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_c89c42b2"
+      },
+      "result_preview": "{\"account_id\": \"acct_c89c42b2\", \"outgoing_txns\": 47, \"incoming_txns\": 7, \"first_seen_step\": 11, \"prior_mean_amount\": 273.42, \"prior_max_amount\": 1879.57, \"types_used\": {\"PAYMENT\": 17, \"CASH_OUT\": 11, \"TRANSFER\": 9, \"CASH_IN\": 9, \"DEBIT\": 1}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_47bda4fb",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_47bda4fb\", \"incoming_txns\": 6, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 6}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 3.0}"
+     }
+    ],
+    "latency_s": 0.0254,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-026749",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.999,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction is a transfer of 1879.57 from account `acct_c89c42b2` to account `acct_47bda4fb`. The transaction nearly drained the account, with a high `balance_drain_ratio` of 0.999 and a high `amount_zscore` of 4.064. The receiving account `acct_47bda4fb` immediately cashed out the received funds, indicating `MULE_CASH_OUT` behavior. The transaction aligns with typical fraud typologies and is highly suspicious.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": ".999",
+       "weight": "strong"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "4.064",
+       "weight": "strong"
+      },
+      {
+       "signal": "velocity_24h",
+       "observation": "3.0",
+       "weight": "moderate"
+      },
+      {
+       "signal": "dest_fan_in_24h",
+       "observation": "2.0",
+       "weight": "moderate"
+      }
+     ],
+     "recommended_action": "MONITOR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_c89c42b2",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 541, \"type\": \"PAYMENT\", \"amount\": 107.43, \"direction\": \"out\", \"counterparty\": \"acct_5fc12f72\", \"balance_before\": 5950.46, \"balance_after\": 5843.02}, {\"step\": 586, \"type\": \"PAYMENT\", \"amount\": 133.42, \"direction\": \"out\", \"counterpa"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_c89c42b2"
+      },
+      "result_preview": "{\"account_id\": \"acct_c89c42b2\", \"outgoing_txns\": 47, \"incoming_txns\": 7, \"first_seen_step\": 11, \"prior_mean_amount\": 273.42, \"prior_max_amount\": 1879.57, \"types_used\": {\"PAYMENT\": 17, \"CASH_OUT\": 11, \"TRANSFER\": 9, \"CASH_IN\": 9, \"DEBIT\": 1}"
+     },
+     {
+      "tool": "aggregate_transactions",
+      "args": {
+       "group_by": "type",
+       "metric": "count",
+       "account_id": "acct_c89c42b2"
+      },
+      "result_preview": "{\"PAYMENT\": 17.0, \"CASH_OUT\": 11.0, \"CASH_IN\": 9.0, \"TRANSFER\": 9.0, \"DEBIT\": 1.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_47bda4fb",
+       "window_steps": 24
+      },
+      "result_preview": "{\"account_id\": \"acct_47bda4fb\", \"incoming_txns\": 6, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 6}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 3.0}"
+     }
+    ],
+    "latency_s": 126.04,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 8,
+   "case": {
+    "case_id": "CASE-025467",
+    "txn_id": 25467,
+    "step": 666,
+    "type": "TRANSFER",
+    "amount": 3441.18,
+    "origin": "acct_b2c61f20",
+    "destination": "acct_796c8419",
+    "origin_balance_before": 3441.18,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9992,
+     "Local Outlier Factor": 0.9033,
+     "HistGradientBoosting": 0.9992
+    },
+    "top_signals": {
+     "amount_zscore": 30.973,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 8.144,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9992,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-025467",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 3,441 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 3,441 vs prior max 349",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_b2c61f20"
+      },
+      "result_preview": "{\"account_id\": \"acct_b2c61f20\", \"outgoing_txns\": 7, \"incoming_txns\": 11, \"first_seen_step\": 12, \"prior_mean_amount\": 178.74, \"prior_max_amount\": 349.05, \"types_used\": {\"PAYMENT\": 5, \"CASH_OUT\": 1, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_796c8419",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_796c8419\", \"incoming_txns\": 5, \"distinct_senders\": 3, \"outgoing_types\": {\"CASH_OUT\": 5}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0349,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-025467",
+     "verdict": "FRAUD",
+     "confidence": 0.9992,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction is a `TRANSFER` of $3441.18 from `acct_b2c61f20` to `acct_796c8419`. The origin account was completely drained, and the destination account quickly moved the funds out, consistent with `ACCOUNT_TAKEOVER_DRAIN` and `MULE_CASH_OUT` typologies.",
+     "evidence": [
+      {
+       "signal": "amount_zscore",
+       "observation": "> 30.973",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "log_amount",
+       "observation": "> 8.144",
+       "weight": "strong"
+      },
+      {
+       "signal": "orig_zeroed",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "destination_behavior",
+       "observation": "5 CASH_OUT transactions from 3 distinct senders",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_b2c61f20",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 300, \"type\": \"CASH_OUT\", \"amount\": 105.11, \"direction\": \"in\", \"counterparty\": \"acct_73d5cefd\", \"balance_before\": 3795.92, \"balance_after\": 3901.03}, {\"step\": 351, \"type\": \"CASH_OUT\", \"amount\": 38.68, \"direction\": \"in\", \"counterpar"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_b2c61f20"
+      },
+      "result_preview": "{\"account_id\": \"acct_b2c61f20\", \"outgoing_txns\": 7, \"incoming_txns\": 11, \"first_seen_step\": 12, \"prior_mean_amount\": 178.74, \"prior_max_amount\": 349.05, \"types_used\": {\"PAYMENT\": 5, \"CASH_OUT\": 1, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_796c8419",
+       "window_steps": 10
+      },
+      "result_preview": "{\"account_id\": \"acct_796c8419\", \"incoming_txns\": 5, \"distinct_senders\": 3, \"outgoing_types\": {\"CASH_OUT\": 5}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 103.69,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 9,
+   "case": {
+    "case_id": "CASE-025765",
+    "txn_id": 25765,
+    "step": 675,
+    "type": "CASH_IN",
+    "amount": 2782.24,
+    "origin": "acct_02b4ce3a",
+    "destination": "acct_2d2cac79",
+    "origin_balance_before": 664.03,
+    "origin_balance_after": 3446.27,
+    "model_scores": {
+     "Isolation Forest": 0.999,
+     "Local Outlier Factor": 0.979,
+     "HistGradientBoosting": 0.9776
+    },
+    "top_signals": {
+     "dest_balance_error": 7.931,
+     "orig_balance_error": -8.624,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 4.343
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.999,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-025765",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.7,
+     "typology": "UNUSUAL_AMOUNT",
+     "summary": "Rule-based audit: CASH_IN of 2,782 draining 419% of the origin balance; destination pass-through rate 0%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 419% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 2,782 vs prior max 1,667",
+       "weight": "weak"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 0% of receipts onward within 6 steps",
+       "weight": "weak"
+      }
+     ],
+     "recommended_action": "REQUEST_HUMAN_REVIEW"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_02b4ce3a"
+      },
+      "result_preview": "{\"account_id\": \"acct_02b4ce3a\", \"outgoing_txns\": 22, \"incoming_txns\": 8, \"first_seen_step\": 5, \"prior_mean_amount\": 890.44, \"prior_max_amount\": 1667.46, \"types_used\": {\"CASH_OUT\": 6, \"CASH_IN\": 6, \"PAYMENT\": 5, \"DEBIT\": 3, \"TRANSFER\": 2}, \""
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_2d2cac79",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_2d2cac79\", \"incoming_txns\": 3, \"distinct_senders\": 3, \"outgoing_types\": {\"PAYMENT\": 5, \"CASH_OUT\": 2, \"DEBIT\": 1}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 0.018,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-025765",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.99,
+     "typology": "MULE_CASH_OUT",
+     "summary": "The flagged transaction is a CASH_IN of 2782.24, which is significantly higher than the typical amounts seen in the account's history. The account was empty before the transaction, received the funds, and did not move the funds onward, which is consistent with the MULE_CASH_OUT typology.",
+     "evidence": [
+      {
+       "signal": "dest_balance_error",
+       "observation": "+7.931",
+       "weight": "strong"
+      },
+      {
+       "signal": "orig_balance_error",
+       "observation": "-8.624",
+       "weight": "moderate"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.5",
+       "weight": "strong"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "4.343",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "CLEAR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_2d2cac79"
+      },
+      "result_preview": "{\"account_id\": \"acct_2d2cac79\", \"outgoing_txns\": 8, \"incoming_txns\": 3, \"first_seen_step\": 152, \"prior_mean_amount\": 678.95, \"prior_max_amount\": 1836.4, \"types_used\": {\"PAYMENT\": 5, \"CASH_OUT\": 2, \"DEBIT\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_2d2cac79",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_2d2cac79\", \"incoming_txns\": 3, \"distinct_senders\": 3, \"outgoing_types\": {\"PAYMENT\": 5, \"CASH_OUT\": 2, \"DEBIT\": 1}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     },
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_2d2cac79",
+       "last_n": 5
+      },
+      "result_preview": "[{\"step\": 368, \"type\": \"DEBIT\", \"amount\": 341.89, \"direction\": \"out\", \"counterparty\": \"acct_67f2c143\", \"balance_before\": 0.0, \"balance_after\": 0.0}, {\"step\": 450, \"type\": \"CASH_IN\", \"amount\": 278.85, \"direction\": \"in\", \"counterparty\": \"acct"
+     }
+    ],
+    "latency_s": 115.77,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 10,
+   "case": {
+    "case_id": "CASE-019841",
+    "txn_id": 19841,
+    "step": 518,
+    "type": "PAYMENT",
+    "amount": 2485.89,
+    "origin": "acct_cc2b3b94",
+    "destination": "acct_936ed62a",
+    "origin_balance_before": 747.96,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9989,
+     "Local Outlier Factor": 0.4792,
+     "HistGradientBoosting": 0.1201
+    },
+    "top_signals": {
+     "orig_balance_error": -7.461,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 8.993,
+     "velocity_24h": 4.0
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9989,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-019841",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.7,
+     "typology": "UNUSUAL_AMOUNT",
+     "summary": "Rule-based audit: PAYMENT of 2,486 draining 332% of the origin balance; destination pass-through rate 0%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 332% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 2,486 vs prior max 748",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 0% of receipts onward within 6 steps",
+       "weight": "weak"
+      }
+     ],
+     "recommended_action": "REQUEST_HUMAN_REVIEW"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_cc2b3b94"
+      },
+      "result_preview": "{\"account_id\": \"acct_cc2b3b94\", \"outgoing_txns\": 24, \"incoming_txns\": 10, \"first_seen_step\": 28, \"prior_mean_amount\": 255.53, \"prior_max_amount\": 747.96, \"types_used\": {\"PAYMENT\": 8, \"CASH_OUT\": 8, \"TRANSFER\": 5, \"CASH_IN\": 2, \"DEBIT\": 1}, "
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_936ed62a",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_936ed62a\", \"incoming_txns\": 31, \"distinct_senders\": 31, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 0.031,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-019841",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.95,
+     "typology": "MULE_CASH_OUT",
+     "summary": "The transaction of 2485.89 from account `acct_cc2b3b94` to account `acct_936ed62a` is highly suspicious. The account `acct_cc2b3b94` has a history of CASH_IN and CASH_OUT transactions, indicating it may be a mule account. The balance drain of 747.96 in the previous transaction is significant and unusual. The account `acct_936ed62a` has received 31 transactions from distinct senders and has not moved any funds onward, consistent with a mule account.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.5",
+       "weight": "strong"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "8.993",
+       "weight": "strong"
+      },
+      {
+       "signal": "velocity_24h",
+       "observation": "4.0",
+       "weight": "moderate"
+      },
+      {
+       "signal": "origin_balance_error",
+       "observation": "-7.461",
+       "weight": "moderate"
+      }
+     ],
+     "recommended_action": "CLEAR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_cc2b3b94",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 400, \"type\": \"CASH_IN\", \"amount\": 47.13, \"direction\": \"in\", \"counterparty\": \"acct_d1fcf9d3\", \"balance_before\": 0.0, \"balance_after\": 0.0}, {\"step\": 438, \"type\": \"TRANSFER\", \"amount\": 76.55, \"direction\": \"in\", \"counterparty\": \"acct"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_cc2b3b94"
+      },
+      "result_preview": "{\"account_id\": \"acct_cc2b3b94\", \"outgoing_txns\": 24, \"incoming_txns\": 10, \"first_seen_step\": 28, \"prior_mean_amount\": 255.53, \"prior_max_amount\": 747.96, \"types_used\": {\"PAYMENT\": 8, \"CASH_OUT\": 8, \"TRANSFER\": 5, \"CASH_IN\": 2, \"DEBIT\": 1}, "
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_936ed62a",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_936ed62a\", \"incoming_txns\": 31, \"distinct_senders\": 31, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 176.51,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 11,
+   "case": {
+    "case_id": "CASE-020934",
+    "txn_id": 20934,
+    "step": 547,
+    "type": "PAYMENT",
+    "amount": 2799.5,
+    "origin": "acct_66a6b7cf",
+    "destination": "acct_43d7d869",
+    "origin_balance_before": 61.7,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9988,
+     "Local Outlier Factor": 0.9662,
+     "HistGradientBoosting": 0.123
+    },
+    "top_signals": {
+     "orig_balance_error": -7.915,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 7.719,
+     "dest_fan_in_24h": 4.0
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9988,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-020934",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.7,
+     "typology": "UNUSUAL_AMOUNT",
+     "summary": "Rule-based audit: PAYMENT of 2,800 draining 4537% of the origin balance; destination pass-through rate 0%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 4537% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 2,800 vs prior max 1,005",
+       "weight": "weak"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 0% of receipts onward within 6 steps",
+       "weight": "weak"
+      }
+     ],
+     "recommended_action": "REQUEST_HUMAN_REVIEW"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_66a6b7cf"
+      },
+      "result_preview": "{\"account_id\": \"acct_66a6b7cf\", \"outgoing_txns\": 29, \"incoming_txns\": 2, \"first_seen_step\": 3, \"prior_mean_amount\": 324.07, \"prior_max_amount\": 1004.72, \"types_used\": {\"PAYMENT\": 10, \"CASH_OUT\": 9, \"CASH_IN\": 5, \"TRANSFER\": 5}, \"latest_bala"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_43d7d869",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_43d7d869\", \"incoming_txns\": 31, \"distinct_senders\": 30, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 0.0239,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-020934",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The transaction from account `acct_66a6b7cf` to account `acct_43d7d869` is flagged as suspicious and aligns with the typical behavior of an account being drained. The transaction amount of $2799.5 is significantly larger than the account's typical behavior, indicated by the high `amount_zscore` of 7.719 and the balance drain ratio of 1.5. The destination account `acct_43d7d869` has received 31 transactions from 30 distinct senders but has not sent any transactions out, consistent with the behavior of a mule account.",
+     "evidence": [
+      {
+       "signal": "orig_balance_error",
+       "observation": "-7.915",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.5",
+       "weight": "strong"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "7.719",
+       "weight": "strong"
+      },
+      {
+       "signal": "dest_fan_in_24h",
+       "observation": "4.0",
+       "weight": "moderate"
+      }
+     ],
+     "recommended_action": "CLEAR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_66a6b7cf",
+       "last_n": 5
+      },
+      "result_preview": "[{\"step\": 450, \"type\": \"CASH_IN\", \"amount\": 878.71, \"direction\": \"out\", \"counterparty\": \"acct_e9e53dd2\", \"balance_before\": 0.0, \"balance_after\": 878.71}, {\"step\": 478, \"type\": \"CASH_OUT\", \"amount\": 158.33, \"direction\": \"in\", \"counterparty\":"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_66a6b7cf"
+      },
+      "result_preview": "{\"account_id\": \"acct_66a6b7cf\", \"outgoing_txns\": 29, \"incoming_txns\": 2, \"first_seen_step\": 3, \"prior_mean_amount\": 324.07, \"prior_max_amount\": 1004.72, \"types_used\": {\"PAYMENT\": 10, \"CASH_OUT\": 9, \"CASH_IN\": 5, \"TRANSFER\": 5}, \"latest_bala"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_43d7d869",
+       "window_steps": 24
+      },
+      "result_preview": "{\"account_id\": \"acct_43d7d869\", \"incoming_txns\": 31, \"distinct_senders\": 30, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 166.03,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 12,
+   "case": {
+    "case_id": "CASE-025858",
+    "txn_id": 25858,
+    "step": 678,
+    "type": "TRANSFER",
+    "amount": 4838.52,
+    "origin": "acct_61685c6a",
+    "destination": "acct_b4aaad2c",
+    "origin_balance_before": 4838.52,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9987,
+     "Local Outlier Factor": 0.9879,
+     "HistGradientBoosting": 0.9986
+    },
+    "top_signals": {
+     "amount_zscore": 11.786,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 8.485,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9987,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-025858",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 4,839 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 4,839 vs prior max 1,597",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_61685c6a"
+      },
+      "result_preview": "{\"account_id\": \"acct_61685c6a\", \"outgoing_txns\": 18, \"incoming_txns\": 8, \"first_seen_step\": 2, \"prior_mean_amount\": 456.43, \"prior_max_amount\": 1596.88, \"types_used\": {\"PAYMENT\": 7, \"CASH_OUT\": 6, \"TRANSFER\": 2, \"CASH_IN\": 2, \"DEBIT\": 1}, \""
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_b4aaad2c",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_b4aaad2c\", \"incoming_txns\": 2, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 2}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0262,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-025858",
+     "verdict": "FRAUD",
+     "confidence": 0.9987,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction involves a large transfer of 4838.52 from account `acct_61685c6a` to account `acct_b4aaad2c`, which completely drained the origin account. The destination account immediately cashed out the received funds, consistent with the MULE_CASH_OUT typology. The high model scores and the unusual transaction patterns strongly indicate fraudulent activity.",
+     "evidence": [
+      {
+       "signal": "amount_zscore",
+       "observation": "log_amount: 8.485, amount_zscore: 11.786",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "balance_drain_ratio: 1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "model_scores",
+       "observation": "Isolation Forest: 0.9987, Local Outlier Factor: 0.9879, HistGradientBoosting: 0.9986",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_61685c6a",
+       "last_n": 5
+      },
+      "result_preview": "[{\"step\": 571, \"type\": \"CASH_OUT\", \"amount\": 244.29, \"direction\": \"out\", \"counterparty\": \"acct_75a5b642\", \"balance_before\": 4499.72, \"balance_after\": 4255.44}, {\"step\": 589, \"type\": \"CASH_IN\", \"amount\": 230.95, \"direction\": \"out\", \"counterp"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_61685c6a"
+      },
+      "result_preview": "{\"account_id\": \"acct_61685c6a\", \"outgoing_txns\": 18, \"incoming_txns\": 8, \"first_seen_step\": 2, \"prior_mean_amount\": 456.43, \"prior_max_amount\": 1596.88, \"types_used\": {\"PAYMENT\": 7, \"CASH_OUT\": 6, \"TRANSFER\": 2, \"CASH_IN\": 2, \"DEBIT\": 1}, \""
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_b4aaad2c",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_b4aaad2c\", \"incoming_txns\": 2, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 2}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 157.54,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 13,
+   "case": {
+    "case_id": "CASE-025300",
+    "txn_id": 25300,
+    "step": 662,
+    "type": "TRANSFER",
+    "amount": 2550.35,
+    "origin": "acct_b2c9888d",
+    "destination": "acct_37f7eeaf",
+    "origin_balance_before": 2550.35,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9986,
+     "Local Outlier Factor": 0.9896,
+     "HistGradientBoosting": 0.9977
+    },
+    "top_signals": {
+     "amount_zscore": 12.67,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 7.844,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9986,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-025300",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 2,550 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 2,550 vs prior max 493",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_b2c9888d"
+      },
+      "result_preview": "{\"account_id\": \"acct_b2c9888d\", \"outgoing_txns\": 5, \"incoming_txns\": 3, \"first_seen_step\": 172, \"prior_mean_amount\": 233.25, \"prior_max_amount\": 493.18, \"types_used\": {\"CASH_OUT\": 3, \"PAYMENT\": 1, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_37f7eeaf",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_37f7eeaf\", \"incoming_txns\": 1, \"distinct_senders\": 1, \"outgoing_types\": {\"CASH_OUT\": 1}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 0.0089,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-025300",
+     "verdict": "FRAUD",
+     "confidence": 0.99,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction involves a large transfer of 2550.35 from account `acct_b2c9888d` to account `acct_37f7eeaf`, which then immediately cashed out the funds. The origin account had its balance completely drained, and the destination account is consistent with mule behavior. The transaction aligns with typical fraud typologies of both ACCOUNT_TAKEOVER_DRAIN and MULE_CASH_OUT.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "1.0",
+       "weight": "strong"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "12.67",
+       "weight": "strong"
+      },
+      {
+       "signal": "model_scores",
+       "observation": "Isolation Forest: 0.9986, Local Outlier Factor: 0.9896, HistGradientBoosting: 0.9977",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "MONITOR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_b2c9888d",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 172, \"type\": \"CASH_OUT\", \"amount\": 450.39, \"direction\": \"in\", \"counterparty\": \"acct_cd663ac5\", \"balance_before\": 3002.98, \"balance_after\": 3453.37}, {\"step\": 354, \"type\": \"CASH_OUT\", \"amount\": 0.0, \"direction\": \"in\", \"counterparty"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_b2c9888d"
+      },
+      "result_preview": "{\"account_id\": \"acct_b2c9888d\", \"outgoing_txns\": 5, \"incoming_txns\": 3, \"first_seen_step\": 172, \"prior_mean_amount\": 233.25, \"prior_max_amount\": 493.18, \"types_used\": {\"CASH_OUT\": 3, \"PAYMENT\": 1, \"TRANSFER\": 1}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_37f7eeaf",
+       "window_steps": 10
+      },
+      "result_preview": "{\"account_id\": \"acct_37f7eeaf\", \"incoming_txns\": 1, \"distinct_senders\": 1, \"outgoing_types\": {\"CASH_OUT\": 1}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 1.0}"
+     }
+    ],
+    "latency_s": 148.63,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 14,
+   "case": {
+    "case_id": "CASE-027187",
+    "txn_id": 27187,
+    "step": 709,
+    "type": "TRANSFER",
+    "amount": 3344.52,
+    "origin": "acct_17e0d013",
+    "destination": "acct_417540be",
+    "origin_balance_before": 3344.52,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9984,
+     "Local Outlier Factor": 0.9442,
+     "HistGradientBoosting": 0.9978
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "velocity_24h": 3.0,
+     "amount_zscore": 2.214,
+     "log_amount": 8.115
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9984,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-027187",
+     "verdict": "FRAUD",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "Rule-based audit: TRANSFER of 3,345 draining 100% of the origin balance; destination pass-through rate 100%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 3,345 vs prior max 3,345",
+       "weight": "weak"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 100% of receipts onward within 6 steps",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_17e0d013"
+      },
+      "result_preview": "{\"account_id\": \"acct_17e0d013\", \"outgoing_txns\": 14, \"incoming_txns\": 8, \"first_seen_step\": 92, \"prior_mean_amount\": 844.79, \"prior_max_amount\": 3344.52, \"types_used\": {\"TRANSFER\": 5, \"PAYMENT\": 4, \"CASH_IN\": 3, \"CASH_OUT\": 2}, \"latest_bala"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_417540be",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_417540be\", \"incoming_txns\": 4, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 4}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 2.0}"
+     }
+    ],
+    "latency_s": 0.0182,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-027187",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.9984,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction involved a significant balance drain from account 'acct_17e0d013' to account 'acct_417540be'. The transaction amount of 3344.52 drained the origin account's balance, and the receiving account quickly moved the funds onward, consistent with mule cash-out behavior.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "instantaneous",
+       "weight": "strong"
+      },
+      {
+       "signal": "velocity_24h",
+       "observation": "3.0",
+       "weight": "moderate"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "2.214",
+       "weight": "moderate"
+      },
+      {
+       "signal": "log_amount",
+       "observation": "8.115",
+       "weight": "strong"
+      },
+      {
+       "signal": "recent_transactions",
+       "observation": "14 outgoing, 8 incoming transactions",
+       "weight": "moderate"
+      },
+      {
+       "signal": "time_of_day",
+       "observation": "22:00 (10 PM)",
+       "weight": "weak"
+      }
+     ],
+     "recommended_action": "MONITOR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "last_n": 5,
+       "account_id": "acct_17e0d013"
+      },
+      "result_preview": "[{\"step\": 670, \"type\": \"CASH_IN\", \"amount\": 267.88, \"direction\": \"out\", \"counterparty\": \"acct_e6ceb609\", \"balance_before\": 10139.55, \"balance_after\": 10407.43}, {\"step\": 705, \"type\": \"PAYMENT\", \"amount\": 373.87, \"direction\": \"out\", \"counter"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_17e0d013"
+      },
+      "result_preview": "{\"account_id\": \"acct_17e0d013\", \"outgoing_txns\": 14, \"incoming_txns\": 8, \"first_seen_step\": 92, \"prior_mean_amount\": 844.79, \"prior_max_amount\": 3344.52, \"types_used\": {\"TRANSFER\": 5, \"PAYMENT\": 4, \"CASH_IN\": 3, \"CASH_OUT\": 2}, \"latest_bala"
+     },
+     {
+      "tool": "aggregate_transactions",
+      "args": {
+       "account_id": "acct_17e0d013",
+       "group_by": "type",
+       "metric": "count"
+      },
+      "result_preview": "{\"TRANSFER\": 5.0, \"PAYMENT\": 4.0, \"CASH_IN\": 3.0, \"CASH_OUT\": 2.0}"
+     },
+     {
+      "tool": "aggregate_transactions",
+      "args": {
+       "account_id": "acct_17e0d013",
+       "group_by": "hour_of_day",
+       "metric": "count"
+      },
+      "result_preview": "{\"22\": 3.0, \"12\": 2.0, \"14\": 2.0, \"8\": 1.0, \"9\": 1.0, \"10\": 1.0, \"13\": 1.0, \"15\": 1.0, \"16\": 1.0, \"23\": 1.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_417540be",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_417540be\", \"incoming_txns\": 4, \"distinct_senders\": 2, \"outgoing_types\": {\"CASH_OUT\": 4}, \"share_of_receipts_moved_onward_within_window\": 1.0, \"median_onward_ratio\": 2.0}"
+     }
+    ],
+    "latency_s": 147.78,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 15,
+   "case": {
+    "case_id": "CASE-020774",
+    "txn_id": 20774,
+    "step": 544,
+    "type": "DEBIT",
+    "amount": 266.44,
+    "origin": "acct_2d1f2544",
+    "destination": "acct_43d7d869",
+    "origin_balance_before": 158.05,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9983,
+     "Local Outlier Factor": 0.1658,
+     "HistGradientBoosting": 0.0059
+    },
+    "top_signals": {
+     "orig_balance_error": -4.695,
+     "balance_drain_ratio": 1.5,
+     "dest_fan_in_24h": 4.0,
+     "amount_zscore": 1.792
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9983,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-020774",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.7,
+     "typology": "UNUSUAL_AMOUNT",
+     "summary": "Rule-based audit: DEBIT of 266 draining 169% of the origin balance; destination pass-through rate 0%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 169% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 266 vs prior max 219",
+       "weight": "weak"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 0% of receipts onward within 6 steps",
+       "weight": "weak"
+      }
+     ],
+     "recommended_action": "REQUEST_HUMAN_REVIEW"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_2d1f2544"
+      },
+      "result_preview": "{\"account_id\": \"acct_2d1f2544\", \"outgoing_txns\": 8, \"incoming_txns\": 3, \"first_seen_step\": 104, \"prior_mean_amount\": 153.97, \"prior_max_amount\": 219.12, \"types_used\": {\"PAYMENT\": 4, \"DEBIT\": 2, \"TRANSFER\": 2}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_43d7d869",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_43d7d869\", \"incoming_txns\": 30, \"distinct_senders\": 29, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 0.0232,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-020774",
+     "verdict": "SUSPICIOUS",
+     "confidence": 0.95,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The transaction drained the origin account (acct_2d1f2544) balance significantly, which is indicative of `ACCOUNT_TAKEOVER_DRAIN` fraud. The balance drain ratio of 1.5 and the `orig_balance_error` further support this typology. The destination account (acct_43d7d869) received multiple transactions but did not move the funds onward, which is somewhat unusual but still consistent with a mule account.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "{\"value\": 1.5, \"description\": \"The transaction drained the account balance by a significant amount, more than 1.5 times the typical balance.\"}",
+       "weight": "strong"
+      },
+      {
+       "signal": "orig_balance_error",
+       "observation": "{\"value\": -4.695, \"description\": \"The balance before the transaction was lower than expected based on the model's prediction.\"}",
+       "weight": "moderate"
+      },
+      {
+       "signal": "dest_fan_in_24h",
+       "observation": "{\"value\": 4.0, \"description\": \"The destination account received multiple transactions in the last 24 hours, which could indicate it is a mule account.\"}",
+       "weight": "moderate"
+      },
+      {
+       "signal": "amount_zscore",
+       "observation": "{\"value\": 1.792, \"description\": \"The transaction amount is slightly above the mean, but not extremely large.\"}",
+       "weight": "weak"
+      }
+     ],
+     "recommended_action": "CLEAR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_2d1f2544",
+       "last_n": 10
+      },
+      "result_preview": "[{\"step\": 122, \"type\": \"DEBIT\", \"amount\": 219.08, \"direction\": \"out\", \"counterparty\": \"acct_1bb66340\", \"balance_before\": 954.54, \"balance_after\": 735.46}, {\"step\": 190, \"type\": \"TRANSFER\", \"amount\": 219.12, \"direction\": \"out\", \"counterparty"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_2d1f2544"
+      },
+      "result_preview": "{\"account_id\": \"acct_2d1f2544\", \"outgoing_txns\": 8, \"incoming_txns\": 3, \"first_seen_step\": 104, \"prior_mean_amount\": 153.97, \"prior_max_amount\": 219.12, \"types_used\": {\"PAYMENT\": 4, \"DEBIT\": 2, \"TRANSFER\": 2}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_43d7d869",
+       "window_steps": 24
+      },
+      "result_preview": "{\"account_id\": \"acct_43d7d869\", \"incoming_txns\": 30, \"distinct_senders\": 29, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 169.64,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 16,
+   "case": {
+    "case_id": "CASE-025468",
+    "txn_id": 25468,
+    "step": 666,
+    "type": "CASH_OUT",
+    "amount": 3441.18,
+    "origin": "acct_796c8419",
+    "destination": "acct_f614f745",
+    "origin_balance_before": 3441.18,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9982,
+     "Local Outlier Factor": 0.9895,
+     "HistGradientBoosting": 0.999
+    },
+    "top_signals": {
+     "amount_zscore": 12.527,
+     "balance_drain_ratio": 1.0,
+     "log_amount": 8.144,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9982,
+   "heuristic": {
+    "report": {
+     "case_id": "CASE-025468",
+     "verdict": "FRAUD",
+     "confidence": 0.9,
+     "typology": "MULE_CASH_OUT",
+     "summary": "Rule-based audit: CASH_OUT of 3,441 draining 100% of the origin balance; destination pass-through rate 0%.",
+     "evidence": [
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "transaction moves 100% of the origin balance",
+       "weight": "strong"
+      },
+      {
+       "signal": "get_account_profile",
+       "observation": "amount 3,441 vs prior max 2,245",
+       "weight": "weak"
+      },
+      {
+       "signal": "get_counterparty_flow",
+       "observation": "destination moved 0% of receipts onward within 6 steps",
+       "weight": "weak"
+      }
+     ],
+     "recommended_action": "BLOCK_AND_ESCALATE"
+    },
+    "engine": "heuristic",
+    "model": null,
+    "tool_trace": [
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_796c8419"
+      },
+      "result_preview": "{\"account_id\": \"acct_796c8419\", \"outgoing_txns\": 5, \"incoming_txns\": 5, \"first_seen_step\": 541, \"prior_mean_amount\": 2084.47, \"prior_max_amount\": 2245.43, \"types_used\": {\"CASH_OUT\": 5}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_f614f745",
+       "window_steps": 6
+      },
+      "result_preview": "{\"account_id\": \"acct_f614f745\", \"incoming_txns\": 2, \"distinct_senders\": 2, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 0.0147,
+    "validation_retries": 0
+   },
+   "llm": {
+    "report": {
+     "case_id": "CASE-025468",
+     "verdict": "FRAUD",
+     "confidence": 0.999,
+     "typology": "ACCOUNT_TAKEOVER_DRAIN",
+     "summary": "The flagged transaction from account `acct_796c8419` to account `acct_f614f745` is highly suspicious and aligns with the typical fraud typology of ACCOUNT_TAKEOVER_DRAIN and MULE_CASH_OUT. The transaction involves a large transfer (3441.18) that drains the balance of the origin account and is received by a previously empty account that does not move any funds onward.",
+     "evidence": [
+      {
+       "signal": "amount_zscore",
+       "observation": "{\"value\": 12.527, \"description\": \"The z-score of the transaction amount is extremely high, indicating an unusually large transaction. \"}",
+       "weight": "strong"
+      },
+      {
+       "signal": "balance_drain_ratio",
+       "observation": "{\"value\": 1.0, \"description\": \"The balance drain ratio is 1.0, indicating that the transaction completely drained the origin account's balance. \"}",
+       "weight": "strong"
+      },
+      {
+       "signal": "model_scores",
+       "observation": "{\"Isolation Forest\": 0.9982, \"Local Outlier Factor\": 0.9895, \"HistGradientBoosting\": 0.999, \"description\": \"High model scores from multiple anomaly detection models indicate a high likelihood of fraud. \"}",
+       "weight": "strong"
+      },
+      {
+       "signal": "origin_zeroed",
+       "observation": "{\"value\": 1.0, \"description\": \"The origin account was zeroed out after the transaction, indicating a complete drain. \"}",
+       "weight": "strong"
+      }
+     ],
+     "recommended_action": "MONITOR"
+    },
+    "engine": "ollama",
+    "model": "qwen2.5:7b",
+    "tool_trace": [
+     {
+      "tool": "get_account_history",
+      "args": {
+       "account_id": "acct_796c8419",
+       "last_n": 5
+      },
+      "result_preview": "[{\"step\": 615, \"type\": \"CASH_OUT\", \"amount\": 2030.82, \"direction\": \"out\", \"counterparty\": \"acct_48eb028d\", \"balance_before\": 2030.82, \"balance_after\": 0.0}, {\"step\": 616, \"type\": \"TRANSFER\", \"amount\": 2030.82, \"direction\": \"in\", \"counterpar"
+     },
+     {
+      "tool": "get_account_profile",
+      "args": {
+       "account_id": "acct_796c8419"
+      },
+      "result_preview": "{\"account_id\": \"acct_796c8419\", \"outgoing_txns\": 5, \"incoming_txns\": 5, \"first_seen_step\": 541, \"prior_mean_amount\": 2084.47, \"prior_max_amount\": 2245.43, \"types_used\": {\"CASH_OUT\": 5}, \"latest_balance\": 0.0}"
+     },
+     {
+      "tool": "get_counterparty_flow",
+      "args": {
+       "account_id": "acct_f614f745",
+       "window_steps": 5
+      },
+      "result_preview": "{\"account_id\": \"acct_f614f745\", \"incoming_txns\": 2, \"distinct_senders\": 2, \"outgoing_types\": {}, \"share_of_receipts_moved_onward_within_window\": 0.0, \"median_onward_ratio\": 0.0}"
+     }
+    ],
+    "latency_s": 134.3,
+    "validation_retries": 0
+   }
+  },
+  {
+   "rank": 17,
+   "case": {
+    "case_id": "CASE-026652",
+    "txn_id": 26652,
+    "step": 694,
+    "type": "TRANSFER",
+    "amount": 4729.51,
+    "origin": "acct_4ce3ac2e",
+    "destination": "acct_85ab9443",
+    "origin_balance_before": 4729.51,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9981,
+     "Local Outlier Factor": 0.5807,
+     "HistGradientBoosting": 1.0
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 8.462,
+     "orig_zeroed": 1.0,
+     "dest_was_empty": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9981
+  },
+  {
+   "rank": 18,
+   "case": {
+    "case_id": "CASE-024821",
+    "txn_id": 24821,
+    "step": 648,
+    "type": "PAYMENT",
+    "amount": 4909.81,
+    "origin": "acct_667cf001",
+    "destination": "acct_6cb866bb",
+    "origin_balance_before": 1576.22,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9979,
+     "Local Outlier Factor": 0.9789,
+     "HistGradientBoosting": 0.9588
+    },
+    "top_signals": {
+     "orig_balance_error": -8.112,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 8.16,
+     "log_amount": 8.499
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9979
+  },
+  {
+   "rank": 19,
+   "case": {
+    "case_id": "CASE-025165",
+    "txn_id": 25165,
+    "step": 659,
+    "type": "TRANSFER",
+    "amount": 3367.64,
+    "origin": "acct_8a8aec9c",
+    "destination": "acct_2576c228",
+    "origin_balance_before": 3367.64,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9978,
+     "Local Outlier Factor": 0.9043,
+     "HistGradientBoosting": 0.9987
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "amount_zscore": 2.472,
+     "log_amount": 8.122,
+     "velocity_24h": 2.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9978
+  },
+  {
+   "rank": 20,
+   "case": {
+    "case_id": "CASE-021849",
+    "txn_id": 21849,
+    "step": 571,
+    "type": "CASH_IN",
+    "amount": 1996.22,
+    "origin": "acct_62599148",
+    "destination": "acct_9353a9d2",
+    "origin_balance_before": 0.0,
+    "origin_balance_after": 1996.22,
+    "model_scores": {
+     "Isolation Forest": 0.9977,
+     "Local Outlier Factor": 0.7176,
+     "HistGradientBoosting": 0.9768
+    },
+    "top_signals": {
+     "dest_balance_error": 7.6,
+     "orig_balance_error": -8.292,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 2.702
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9977
+  },
+  {
+   "rank": 21,
+   "case": {
+    "case_id": "CASE-025934",
+    "txn_id": 25934,
+    "step": 680,
+    "type": "CASH_IN",
+    "amount": 1339.76,
+    "origin": "acct_08be2f36",
+    "destination": "acct_1938bdbe",
+    "origin_balance_before": 0.0,
+    "origin_balance_after": 1339.76,
+    "model_scores": {
+     "Isolation Forest": 0.9976,
+     "Local Outlier Factor": 0.5495,
+     "HistGradientBoosting": 0.9849
+    },
+    "top_signals": {
+     "dest_balance_error": 7.201,
+     "orig_balance_error": -7.894,
+     "balance_drain_ratio": 1.5,
+     "velocity_24h": 2.0
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9976
+  },
+  {
+   "rank": 22,
+   "case": {
+    "case_id": "CASE-023577",
+    "txn_id": 23577,
+    "step": 616,
+    "type": "TRANSFER",
+    "amount": 2030.82,
+    "origin": "acct_d1c379a7",
+    "destination": "acct_796c8419",
+    "origin_balance_before": 2030.82,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9975,
+     "Local Outlier Factor": 0.9186,
+     "HistGradientBoosting": 0.9971
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "velocity_24h": 2.0,
+     "dest_fan_in_24h": 2.0,
+     "log_amount": 7.617
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9975
+  },
+  {
+   "rank": 23,
+   "case": {
+    "case_id": "CASE-026955",
+    "txn_id": 26955,
+    "step": 704,
+    "type": "TRANSFER",
+    "amount": 14469.33,
+    "origin": "acct_0c2a6ebf",
+    "destination": "acct_b4aaad2c",
+    "origin_balance_before": 14469.33,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9973,
+     "Local Outlier Factor": 0.6127,
+     "HistGradientBoosting": 0.9994
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.58,
+     "orig_zeroed": 1.0,
+     "dest_was_empty": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9973
+  },
+  {
+   "rank": 24,
+   "case": {
+    "case_id": "CASE-025128",
+    "txn_id": 25128,
+    "step": 658,
+    "type": "TRANSFER",
+    "amount": 13963.84,
+    "origin": "acct_2090d16a",
+    "destination": "acct_1e816363",
+    "origin_balance_before": 13963.84,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9972,
+     "Local Outlier Factor": 0.5928,
+     "HistGradientBoosting": 0.9993
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.544,
+     "orig_zeroed": 1.0,
+     "dest_was_empty": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9972
+  },
+  {
+   "rank": 25,
+   "case": {
+    "case_id": "CASE-022719",
+    "txn_id": 22719,
+    "step": 594,
+    "type": "PAYMENT",
+    "amount": 7619.14,
+    "origin": "acct_46843343",
+    "destination": "acct_d68332ad",
+    "origin_balance_before": 88.82,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9971,
+     "Local Outlier Factor": 0.9906,
+     "HistGradientBoosting": 0.8741
+    },
+    "top_signals": {
+     "orig_balance_error": -8.927,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 11.064,
+     "log_amount": 8.939
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9971
+  },
+  {
+   "rank": 26,
+   "case": {
+    "case_id": "CASE-023046",
+    "txn_id": 23046,
+    "step": 604,
+    "type": "CASH_OUT",
+    "amount": 15212.68,
+    "origin": "acct_52434e4d",
+    "destination": "acct_6bb5abf9",
+    "origin_balance_before": 15212.68,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.997,
+     "Local Outlier Factor": 0.6037,
+     "HistGradientBoosting": 0.9988
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.63,
+     "orig_zeroed": 1.0,
+     "dest_was_empty": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.997
+  },
+  {
+   "rank": 27,
+   "case": {
+    "case_id": "CASE-025164",
+    "txn_id": 25164,
+    "step": 659,
+    "type": "CASH_OUT",
+    "amount": 3367.64,
+    "origin": "acct_2576c228",
+    "destination": "acct_77e3331c",
+    "origin_balance_before": 3367.64,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9969,
+     "Local Outlier Factor": 0.992,
+     "HistGradientBoosting": 0.9936
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "amount_zscore": -6.346,
+     "log_amount": 8.122,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9969
+  },
+  {
+   "rank": 28,
+   "case": {
+    "case_id": "CASE-020034",
+    "txn_id": 20034,
+    "step": 523,
+    "type": "DEBIT",
+    "amount": 938.23,
+    "origin": "acct_667cf001",
+    "destination": "acct_849a00f1",
+    "origin_balance_before": 408.3,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9967,
+     "Local Outlier Factor": 0.1398,
+     "HistGradientBoosting": 0.9679
+    },
+    "top_signals": {
+     "orig_balance_error": -6.275,
+     "balance_drain_ratio": 1.5,
+     "velocity_24h": 2.0,
+     "log_amount": 6.845
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9967
+  },
+  {
+   "rank": 29,
+   "case": {
+    "case_id": "CASE-026255",
+    "txn_id": 26255,
+    "step": 686,
+    "type": "CASH_OUT",
+    "amount": 9648.15,
+    "origin": "acct_a2c03e7b",
+    "destination": "acct_512ad2b6",
+    "origin_balance_before": 9648.15,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9966,
+     "Local Outlier Factor": 0.4937,
+     "HistGradientBoosting": 0.9996
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 9.175,
+     "orig_zeroed": 1.0,
+     "dest_was_empty": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9966
+  },
+  {
+   "rank": 30,
+   "case": {
+    "case_id": "CASE-020680",
+    "txn_id": 20680,
+    "step": 541,
+    "type": "TRANSFER",
+    "amount": 2245.43,
+    "origin": "acct_f90b2029",
+    "destination": "acct_796c8419",
+    "origin_balance_before": 2245.43,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9965,
+     "Local Outlier Factor": 0.3815,
+     "HistGradientBoosting": 0.9969
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 7.717,
+     "orig_zeroed": 1.0,
+     "dest_was_empty": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9965
+  },
+  {
+   "rank": 31,
+   "case": {
+    "case_id": "CASE-019411",
+    "txn_id": 19411,
+    "step": 504,
+    "type": "PAYMENT",
+    "amount": 461.63,
+    "origin": "acct_8eab7954",
+    "destination": "acct_7e9fbb5f",
+    "origin_balance_before": 344.82,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9964,
+     "Local Outlier Factor": 0.3832,
+     "HistGradientBoosting": 0.9694
+    },
+    "top_signals": {
+     "orig_balance_error": -4.769,
+     "balance_drain_ratio": 1.335,
+     "velocity_24h": 4.0,
+     "dest_fan_in_24h": 2.0
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9964
+  },
+  {
+   "rank": 32,
+   "case": {
+    "case_id": "CASE-023308",
+    "txn_id": 23308,
+    "step": 610,
+    "type": "CASH_OUT",
+    "amount": 1289.39,
+    "origin": "acct_6782d295",
+    "destination": "acct_ac74f3e1",
+    "origin_balance_before": 1289.39,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9963,
+     "Local Outlier Factor": 0.9621,
+     "HistGradientBoosting": 0.997
+    },
+    "top_signals": {
+     "balance_drain_ratio": 0.999,
+     "amount_zscore": 4.021,
+     "velocity_24h": 2.0,
+     "log_amount": 7.163
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9963
+  },
+  {
+   "rank": 33,
+   "case": {
+    "case_id": "CASE-027537",
+    "txn_id": 27537,
+    "step": 717,
+    "type": "PAYMENT",
+    "amount": 3565.37,
+    "origin": "acct_3500ecdd",
+    "destination": "acct_2db3e76e",
+    "origin_balance_before": 0.0,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9961,
+     "Local Outlier Factor": 0.9812,
+     "HistGradientBoosting": 0.0462
+    },
+    "top_signals": {
+     "orig_balance_error": -8.179,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 7.787,
+     "dest_fan_in_24h": 4.0
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9961
+  },
+  {
+   "rank": 34,
+   "case": {
+    "case_id": "CASE-025212",
+    "txn_id": 25212,
+    "step": 660,
+    "type": "DEBIT",
+    "amount": 727.06,
+    "origin": "acct_d6b3072d",
+    "destination": "acct_888d3ac1",
+    "origin_balance_before": 254.01,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.996,
+     "Local Outlier Factor": 0.298,
+     "HistGradientBoosting": 0.9474
+    },
+    "top_signals": {
+     "orig_balance_error": -6.161,
+     "balance_drain_ratio": 1.5,
+     "amount_zscore": 3.365,
+     "log_amount": 6.59
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.996
+  },
+  {
+   "rank": 35,
+   "case": {
+    "case_id": "CASE-027188",
+    "txn_id": 27188,
+    "step": 709,
+    "type": "CASH_OUT",
+    "amount": 3344.52,
+    "origin": "acct_417540be",
+    "destination": "acct_42fc4187",
+    "origin_balance_before": 3344.52,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9959,
+     "Local Outlier Factor": 0.6556,
+     "HistGradientBoosting": 0.9976
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 8.115,
+     "velocity_24h": 2.0,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9959
+  },
+  {
+   "rank": 36,
+   "case": {
+    "case_id": "CASE-027472",
+    "txn_id": 27472,
+    "step": 715,
+    "type": "TRANSFER",
+    "amount": 490.03,
+    "origin": "acct_f76387a0",
+    "destination": "acct_796c8419",
+    "origin_balance_before": 490.03,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9958,
+     "Local Outlier Factor": 0.9217,
+     "HistGradientBoosting": 0.9942
+    },
+    "top_signals": {
+     "balance_drain_ratio": 0.998,
+     "velocity_24h": 2.0,
+     "dest_fan_in_24h": 2.0,
+     "amount_zscore": 1.2
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9958
+  },
+  {
+   "rank": 37,
+   "case": {
+    "case_id": "CASE-024871",
+    "txn_id": 24871,
+    "step": 651,
+    "type": "PAYMENT",
+    "amount": 705.29,
+    "origin": "acct_728e4a44",
+    "destination": "acct_08bb00ad",
+    "origin_balance_before": 339.35,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9957,
+     "Local Outlier Factor": 0.2373,
+     "HistGradientBoosting": 0.9682
+    },
+    "top_signals": {
+     "orig_balance_error": -5.905,
+     "balance_drain_ratio": 1.5,
+     "dest_fan_in_24h": 4.0,
+     "amount_zscore": 1.312
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9957
+  },
+  {
+   "rank": 38,
+   "case": {
+    "case_id": "CASE-025859",
+    "txn_id": 25859,
+    "step": 678,
+    "type": "CASH_OUT",
+    "amount": 4838.52,
+    "origin": "acct_b4aaad2c",
+    "destination": "acct_191e585f",
+    "origin_balance_before": 4838.52,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9955,
+     "Local Outlier Factor": 0.3092,
+     "HistGradientBoosting": 0.9989
+    },
+    "top_signals": {
+     "balance_drain_ratio": 1.0,
+     "log_amount": 8.485,
+     "orig_zeroed": 1.0,
+     "dest_was_empty": 1.0
+    }
+   },
+   "is_fraud": 1,
+   "queue_score": 0.9955
+  },
+  {
+   "rank": 39,
+   "case": {
+    "case_id": "CASE-027577",
+    "txn_id": 27577,
+    "step": 718,
+    "type": "PAYMENT",
+    "amount": 364.52,
+    "origin": "acct_2dd0981b",
+    "destination": "acct_2db3e76e",
+    "origin_balance_before": 84.43,
+    "origin_balance_after": 0.0,
+    "model_scores": {
+     "Isolation Forest": 0.9954,
+     "Local Outlier Factor": 0.5758,
+     "HistGradientBoosting": 0.0659
+    },
+    "top_signals": {
+     "orig_balance_error": -5.639,
+     "balance_drain_ratio": 1.5,
+     "dest_fan_in_24h": 5.0,
+     "orig_zeroed": 1.0
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9954
+  },
+  {
+   "rank": 40,
+   "case": {
+    "case_id": "CASE-023008",
+    "txn_id": 23008,
+    "step": 602,
+    "type": "CASH_IN",
+    "amount": 35.29,
+    "origin": "acct_d06d1538",
+    "destination": "acct_061b0294",
+    "origin_balance_before": 0.0,
+    "origin_balance_after": 35.29,
+    "model_scores": {
+     "Isolation Forest": 0.9953,
+     "Local Outlier Factor": 0.3764,
+     "HistGradientBoosting": 0.9663
+    },
+    "top_signals": {
+     "dest_balance_error": 3.592,
+     "orig_balance_error": -4.271,
+     "balance_drain_ratio": 1.5,
+     "hour_of_day": 2.0
+    }
+   },
+   "is_fraud": 0,
+   "queue_score": 0.9953
+  }
+ ]
+}

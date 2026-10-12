@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agentic Fraud Mining</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-soft: #161922;
+    --fg: #e8eaf0;
+    --fg-dim: #9aa2b1;
+    --accent: #5b8cff;
+    --accent-soft: rgba(91, 140, 255, 0.14);
+    --border: #262b38;
+    --ok: #35c78a;
+    --warn: #f0b429;
+    --danger: #ef5a6f;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--fg);
+    font-family: var(--sans);
+    overflow: hidden;
+  }
+  #deck {
+    position: relative;
+    width: 100vw; height: 100vh;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(24px, 6vw, 96px);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .slide.active { display: flex; opacity: 1; }
+  .kicker {
+    font-size: clamp(11px, 1.1vw, 14px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.2vw, 56px);
+    line-height: 1.1;
+    margin: 0 0 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-size: clamp(22px, 3vw, 38px);
+    margin: 0 0 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-size: clamp(15px, 1.6vw, 20px);
+    color: var(--fg-dim);
+    margin: 0 0 8px;
+    max-width: 900px;
+    line-height: 1.5;
+  }
+  .byline {
+    margin-top: 40px;
+    font-size: clamp(13px, 1.3vw, 16px);
+    color: var(--fg-dim);
+  }
+  .byline strong { color: var(--fg); font-weight: 600; }
+  .content {
+    max-width: 1100px;
+  }
+  .lede {
+    font-size: clamp(16px, 1.7vw, 21px);
+    color: var(--fg-dim);
+    line-height: 1.6;
+    max-width: 820px;
+    margin-bottom: 8px;
+  }
+  ul.points {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  ul.points li {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    font-size: clamp(14px, 1.4vw, 18px);
+    line-height: 1.5;
+    color: var(--fg);
+  }
+  ul.points li::before {
+    content: "";
+    flex: none;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 8px;
+  }
+  ul.points li b { color: var(--fg); }
+  ul.points li span.dim { color: var(--fg-dim); }
+
+  .grid {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card .label {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 8px;
+  }
+  .card .body { font-size: 14px; color: var(--fg-dim); line-height: 1.5; }
+  .card .body b { color: var(--fg); }
+
+  table.deck-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+    font-size: clamp(12px, 1.1vw, 15px);
+  }
+  table.deck-table th, table.deck-table td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.deck-table th {
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  table.deck-table td { color: var(--fg-dim); }
+  table.deck-table td b { color: var(--fg); }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pill.pass { background: rgba(53,199,138,0.15); color: var(--ok); border: 1px solid rgba(53,199,138,0.4); }
+  .pill.fail { background: rgba(239,90,111,0.15); color: var(--danger); border: 1px solid rgba(239,90,111,0.4); }
+  .pill.hitl { background: rgba(240,180,41,0.15); color: var(--warn); border: 1px solid rgba(240,180,41,0.4); }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .flow .step {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: clamp(12px, 1.2vw, 15px);
+    font-weight: 600;
+  }
+  .flow .arrow { color: var(--fg-dim); font-size: 18px; }
+
+  .layers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 22px;
+    max-width: 720px;
+  }
+  .layers .layer {
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: clamp(13px, 1.3vw, 16px);
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .layers .layer span.n { color: var(--fg-dim); font-weight: 400; font-size: 0.85em; }
+  .layers .l1 { background: rgba(91,140,255,0.16); border: 1px solid rgba(91,140,255,0.35); }
+  .layers .l2 { background: rgba(53,199,138,0.14); border: 1px solid rgba(53,199,138,0.32); }
+  .layers .l3 { background: rgba(240,180,41,0.14); border: 1px solid rgba(240,180,41,0.32); }
+  .layers .l4 { background: rgba(239,90,111,0.14); border: 1px solid rgba(239,90,111,0.32); }
+  .layers .l5 { background: rgba(160,120,255,0.14); border: 1px solid rgba(160,120,255,0.32); }
+
+  .links {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .links a {
+    color: var(--bg);
+    background: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px 18px;
+    border-radius: 8px;
+  }
+  .links a.secondary {
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--border);
+  }
+
+  footer.chrome {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    font-size: 12px;
+    color: var(--fg-dim);
+    pointer-events: none;
+  }
+  .progress-track {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--border);
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  .nav-hint {
+    display: flex; gap: 6px; align-items: center;
+  }
+  kbd {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .navbtn {
+    position: fixed;
+    top: 50%; transform: translateY(-50%);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0.5;
+    transition: opacity 0.15s;
+  }
+  .navbtn:hover { opacity: 1; }
+  #prevBtn { left: 20px; }
+  #nextBtn { right: 20px; }
+
+  code.k {
+    font-family: var(--mono);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent);
+    font-size: 0.85em;
+  }
+  @media (max-width: 700px) { .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; } .navbtn { display: none; } }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <section class="slide active">
+    <div class="kicker">DS 520 — Data Mining</div>
+    <h1>Agentic Fraud Mining</h1>
+    <p class="subtitle">Combining local LLM orchestration with anomaly detection for privacy-preserving financial log analysis</p>
+    <div class="byline"><strong>Clark Jason Ngo</strong> — MS in Data Science, City University of Seattle</div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Problem</div>
+    <h2>An anomaly score is not an explanation</h2>
+    <div class="content">
+      <p class="lede">Fraud is rare (well under 1% of transactions), so detectors either miss it or bury analysts in false alerts. A score also doesn't tell an auditor <i>why</i> a transaction looks wrong.</p>
+      <ul class="points">
+        <li><b>Extreme imbalance</b> <span class="dim">— accuracy is meaningless. PR-AUC and precision at a fixed alert budget are what matter</span></li>
+        <li><b>Label scarcity</b> <span class="dim">— confirmed fraud labels arrive late or never, which favors unsupervised mining</span></li>
+        <li><b>Privacy</b> <span class="dim">— ledger data cannot be sent to a hosted LLM API for explanation</span></li>
+        <li><b>Research question</b> <span class="dim">— can a <i>local</i> LLM agent turn unsupervised anomaly alerts into accurate, explainable audit decisions without data leaving the host?</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Data</div>
+    <h2>PaySim-schema mobile-money ledger</h2>
+    <div class="content">
+      <div class="grid cols-3">
+        <div class="card"><div class="label">Schema</div><div class="body"><b>step, type, amount</b>, origin and destination accounts with balances before and after, <b>isFraud</b></div></div>
+        <div class="card"><div class="label">Prototype</div><div class="body">Seeded simulator: <b id="s-ntx">~27k</b> transactions over 30 days, <b id="s-fr">~0.6%</b> fraud from account takeover, transfer to mule, then cash-out</div></div>
+        <div class="card"><div class="label">Full study</div><div class="body">Kaggle PaySim, 6.3M rows and 0.13% fraud (Lopez-Rojas et al., 2016). Credit-card fraud dataset as a second benchmark</div></div>
+      </div>
+      <p class="lede" style="margin-top:26px;">The split is <b style="color:var(--fg)">chronological</b>: fit on the first 70% of time steps, evaluate on the last 30%, as in deployment.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Feature engineering</div>
+    <h2>Behavioral windows, computed only from past rows</h2>
+    <div class="content">
+      <table class="deck-table">
+        <tr><th>Feature</th><th>Definition</th><th>Fraud signal</th></tr>
+        <tr><td><b>balance_drain_ratio</b></td><td>amount ÷ origin balance before the transaction</td><td>Account takeover empties the account</td></tr>
+        <tr><td><b>velocity_24h</b></td><td>origin's transactions in the previous 24 steps</td><td>Bursts of activity</td></tr>
+        <tr><td><b>amount_zscore</b></td><td>amount vs. the account's own expanding mean and std</td><td>Out-of-character amounts</td></tr>
+        <tr><td><b>dest_fan_in_24h</b></td><td>transfers received by the destination in 24 steps</td><td>Mule aggregation</td></tr>
+        <tr><td><b>orig / dest balance error</b></td><td>ledger arithmetic mismatch (signed log)</td><td>Inconsistent bookkeeping</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Anomaly mining</div>
+    <h2>Three detectors, one alert budget</h2>
+    <div class="content">
+      <div class="grid cols-3">
+        <div class="card"><div class="label">Isolation Forest</div><div class="body">Label-free. Anomalies isolate in fewer random splits (Liu et al., 2008). <b>Feeds the agent's review queue.</b></div></div>
+        <div class="card"><div class="label">Local Outlier Factor</div><div class="body">Label-free. Density relative to k nearest neighbors (Breunig et al., 2000).</div></div>
+        <div class="card"><div class="label">XGBoost</div><div class="body">Supervised reference with class weighting (Chen &amp; Guestrin, 2016). Shows the ceiling when labels exist.</div></div>
+      </div>
+      <p class="lede" style="margin-top:26px;">All detectors are compared at the same alert budget, the <b style="color:var(--fg)">top 1%</b> of test transactions.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Agent architecture</div>
+    <h2>Investigate before you conclude</h2>
+    <div class="content">
+      <div class="flow">
+        <div class="step">IF alert</div><div class="arrow">→</div>
+        <div class="step">Pseudonymize</div><div class="arrow">→</div>
+        <div class="step">qwen2.5:7b plans</div><div class="arrow">→</div>
+        <div class="step">Typed Pandas tools</div><div class="arrow">→</div>
+        <div class="step">Schema-constrained report</div>
+      </div>
+      <div class="grid cols-2" style="margin-top:22px">
+        <div class="card"><div class="label">Tools (Pydantic arguments)</div><div class="body"><code class="k">get_account_history</code> <code class="k">get_account_profile</code> <code class="k">get_counterparty_flow</code> <code class="k">aggregate_transactions</code></div></div>
+        <div class="card"><div class="label">AuditReport output</div><div class="body"><b>verdict</b> · confidence · <b>typology</b> · cited evidence · recommended action. Enforced through Ollama <code class="k">format=</code> and re-validated, with retry on error</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Privacy by design</div>
+    <h2>Nothing leaves the host</h2>
+    <div class="content">
+      <div class="layers">
+        <div class="layer l1"><span>1&nbsp;&nbsp;Local inference (Ollama)</span><span class="n">no external API</span></div>
+        <div class="layer l2"><span>2&nbsp;&nbsp;Keyed-hash pseudonyms</span><span class="n">no raw account IDs in prompts or reports</span></div>
+        <div class="layer l3"><span>3&nbsp;&nbsp;Allow-listed tools, no code execution</span><span class="n">fixed Pandas queries</span></div>
+        <div class="layer l4"><span>4&nbsp;&nbsp;Time-boxed view</span><span class="n">tools see data only up to alert time + review delay</span></div>
+        <div class="layer l5"><span>5&nbsp;&nbsp;Identifiers set by code, not the model</span><span class="n">case_id is overwritten after validation</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Results · prototype</div>
+    <h2>Classical anomaly mining benchmark</h2>
+    <div class="content">
+      <table class="deck-table" id="benchSlide">
+        <tr><th>Model</th><th>Type</th><th>PR-AUC</th><th>F1 @ 1%</th><th>Score ms / 1k</th></tr>
+      </table>
+      <p class="lede" style="margin-top:18px;font-size:15px">Synthetic data. Values load from the live <code class="k">results.json</code>.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Results · prototype</div>
+    <h2>Hybrid agentic triage of the review queue</h2>
+    <div class="content">
+      <table class="deck-table" id="queueSlide">
+        <tr><th>Triage strategy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Latency / case</th></tr>
+      </table>
+      <p class="lede" style="margin-top:18px;font-size:15px" id="queueSlideNote"></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Assessment</div>
+    <h2>Limitations and next steps</h2>
+    <div class="content">
+      <div class="grid cols-2">
+        <div class="card"><div class="label">Limitations</div><div class="body">Synthetic data with a known typology. Small review queue. The rule-based ablation is an oracle. 7B-model latency is seconds per case, not milliseconds.</div></div>
+        <div class="card"><div class="label">Next</div><div class="body">Full PaySim and credit-card benchmarks. Repeated seeds with confidence intervals. qwen2.5 vs. llama3.1. Faithfulness scoring of cited evidence against tool outputs.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Conclusion</div>
+    <h2>Mine broadly, explain locally</h2>
+    <div class="content">
+      <p class="lede">Unsupervised mining narrows millions of transactions to a reviewable queue. A local, tool-using LLM can then add the missing piece: an evidence-cited explanation that an auditor can verify, with no data leaving the host.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Resources</div>
+    <h2>Code and live demo</h2>
+    <div class="content">
+      <div class="links">
+        <a href="./">Interactive dashboard</a>
+        <a class="secondary" href="https://github.com/clarkngo/agentic-fraud-miner" target="_blank" rel="noopener">Source repo ↗</a>
+      </div>
+      <p class="lede" style="margin-top:36px;">Clark Jason Ngo · DS 520 · City University of Seattle</p>
+    </div>
+  </section>
+
+</div>
+
+<button class="navbtn" id="prevBtn" aria-label="Previous slide">‹</button>
+<button class="navbtn" id="nextBtn" aria-label="Next slide">›</button>
+
+<footer class="chrome">
+  <span id="slideCount"></span>
+  <span class="nav-hint"><kbd>←</kbd><kbd>→</kbd> or click to navigate &nbsp;·&nbsp; <kbd>F</kbd> fullscreen</span>
+</footer>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<script>
+  fetch("data/results.json").then(r => r.json()).then(d => {
+    const f = (x, n = 3) => Number(x).toFixed(n);
+    document.getElementById("s-ntx").textContent = d.meta.n_txns.toLocaleString();
+    document.getElementById("s-fr").textContent = (d.meta.fraud_rate * 100).toFixed(2) + "%";
+    document.getElementById("benchSlide").insertAdjacentHTML("beforeend", d.benchmarks.map(b =>
+      `<tr><td><b>${b.name}</b></td><td>${b.kind}</td><td>${f(b.pr_auc)}</td><td>${f(b.f1)}</td><td>${b.score_ms_per_1k ? f(b.score_ms_per_1k, 1) : "–"}</td></tr>`).join(""));
+    const q = d.review_queue, rows = [["Accept every alert", q.detector_only, "–"]];
+    if (q.llm) rows.push([`LLM agent (${d.meta.llm_model})`, q.llm, f(q.llm.mean_latency_s, 1) + " s"]);
+    if (q.heuristic) rows.push(["Rule-based (oracle ablation)", q.heuristic, "&lt;0.1 s"]);
+    document.getElementById("queueSlide").insertAdjacentHTML("beforeend", rows.map(([n, s, l]) =>
+      `<tr><td><b>${n}</b></td><td>${f(s.precision, 2)}</td><td>${f(s.recall, 2)}</td><td>${f(s.f1, 2)}</td><td>${l}</td></tr>`).join(""));
+    document.getElementById("queueSlideNote").textContent =
+      `Top ${q.n} Isolation Forest alerts, ${q.positives} of them true fraud. An agent counts as positive when its verdict is FRAUD; SUSPICIOUS goes to a human.`;
+  }).catch(() => {});
+
+  const slides = document.querySelectorAll('.slide');
+  let i = 0;
+  const total = slides.length;
+  const countEl = document.getElementById('slideCount');
+  const barEl = document.getElementById('progressBar');
+  function render() {
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    countEl.textContent = (i + 1) + ' / ' + total;
+    barEl.style.width = ((i + 1) / total * 100) + '%';
+  }
+  function go(delta) { i = Math.max(0, Math.min(total - 1, i + delta)); render(); }
+  document.getElementById('prevBtn').addEventListener('click', () => go(-1));
+  document.getElementById('nextBtn').addEventListener('click', () => go(1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    if (e.key === 'Home') { i = 0; render(); }
+    if (e.key === 'End') { i = total - 1; render(); }
+    if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+  document.getElementById('deck').addEventListener('click', (e) => {
+    if (e.target.closest('a') || e.target.closest('.navbtn')) return;
+    go(e.clientX / window.innerWidth < 0.5 ? -1 : 1);
+  });
+  render();
+</script>
+
+</body>
+</html>
