@@ -42,6 +42,30 @@ def pipeline_diagram(path: Path):
     fig.savefig(path, dpi=220, bbox_inches="tight"); plt.close(fig)
 
 
+def pipeline_diagram_vertical(path: Path):
+    """Column-width (3.2 in) version of the pipeline for the two-column paper."""
+    steps = [("Ingest", "PaySim transaction log", "Data"),
+             ("Feature engineering", "drain ratio, 24h velocity, fan-in, z-score", "Mining phase (RQ1)"),
+             ("Anomaly mining", "Isolation Forest · LOF · XGBoost", None),
+             ("Top-1% alert queue", "ranked by Isolation Forest", None),
+             ("Local LLM agent", "Qwen2.5 via Ollama + read-only Pandas tools", "Investigation phase (RQ2)"),
+             ("Audit report", "schema-validated JSON for the analyst", None)]
+    fig, ax = plt.subplots(figsize=(3.2, 4.3))
+    n = len(steps)
+    ax.set_xlim(0, 10); ax.set_ylim(0, n * 1.5); ax.axis("off")
+    for i, (t, s, _) in enumerate(steps):
+        y = (n - 1 - i) * 1.5 + 0.3
+        hl = i >= 4
+        ax.add_patch(FancyBboxPatch((0.2, y), 9.6, 1.0, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                    fc="#e9f1fb" if hl else "#f5f5f3", ec=SERIES[0] if hl else GRID, lw=1))
+        ax.text(5, y + 0.68, t, ha="center", va="center", fontsize=8, weight="bold", color=INK)
+        ax.text(5, y + 0.3, s, ha="center", va="center", fontsize=6.5, color=INK2)
+        if i < n - 1:
+            ax.annotate("", xy=(5, y - 0.47), xytext=(5, y - 0.03),
+                        arrowprops=dict(arrowstyle="->", color=INK2, lw=0.9))
+    fig.savefig(path, dpi=300, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+
+
 def pr_curves(d, path: Path):
     fig, ax = plt.subplots(figsize=(3.4, 2.7))
     for i, (name, pts) in enumerate(d["pr_curves"].items()):
@@ -66,6 +90,7 @@ def main():
     FIG.mkdir(parents=True, exist_ok=True)
     d = json.loads((ROOT / "docs" / "data" / "results.json").read_text())
     pipeline_diagram(FIG / "pipeline.png")
+    pipeline_diagram_vertical(FIG / "pipeline_vertical.png")
     pr_curves(d, FIG / "pr_curves.png")
     pr_auc_bars(d, FIG / "pr_auc.png")
     print("figures ->", FIG)

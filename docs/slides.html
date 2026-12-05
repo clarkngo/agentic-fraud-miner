@@ -296,7 +296,7 @@
     <div class="kicker">DS 520 — Data Mining</div>
     <h1>Agentic Fraud Mining</h1>
     <p class="subtitle">Combining local LLM orchestration with anomaly detection for privacy-preserving financial log analysis</p>
-    <div class="byline"><strong>Clark Jason Ngo</strong> — MS in Data Science, City University of Seattle</div>
+    <div class="byline"><strong>Clark Jason Ngo · Bhargavi Udari · Mrunali Manohar Vaidya · Yashasree Duggiempudi</strong> — MS in Data Science, City University of Seattle</div>
   </section>
 
   <section class="slide">
@@ -320,7 +320,7 @@
       <div class="grid cols-3">
         <div class="card"><div class="label">Schema</div><div class="body"><b>step, type, amount</b>, origin and destination accounts with balances before and after, <b>isFraud</b></div></div>
         <div class="card"><div class="label">Prototype</div><div class="body">Seeded simulator: <b id="s-ntx">~27k</b> transactions over 30 days, <b id="s-fr">~0.6%</b> fraud from account takeover, transfer to mule, then cash-out</div></div>
-        <div class="card"><div class="label">Full study</div><div class="body">Kaggle PaySim, 6.3M rows and 0.13% fraud (Lopez-Rojas et al., 2016). Credit-card fraud dataset as a second benchmark</div></div>
+        <div class="card"><div class="label">Full study</div><div class="body">Kaggle PaySim, 6.3M rows and 0.13% fraud (Lopez-Rojas et al., 2016)</div></div>
       </div>
       <p class="lede" style="margin-top:26px;">The split is <b style="color:var(--fg)">chronological</b>: fit on the first 70% of time steps, evaluate on the last 30%, as in deployment.</p>
     </div>
@@ -348,7 +348,7 @@
       <div class="grid cols-3">
         <div class="card"><div class="label">Isolation Forest</div><div class="body">Label-free. Anomalies isolate in fewer random splits (Liu et al., 2008). <b>Feeds the agent's review queue.</b></div></div>
         <div class="card"><div class="label">Local Outlier Factor</div><div class="body">Label-free. Density relative to k nearest neighbors (Breunig et al., 2000).</div></div>
-        <div class="card"><div class="label">XGBoost</div><div class="body">Supervised reference with class weighting (Chen &amp; Guestrin, 2016). Shows the ceiling when labels exist.</div></div>
+        <div class="card"><div class="label">Gradient boosting</div><div class="body">Supervised reference with class weighting, designed around XGBoost (Chen &amp; Guestrin, 2016); this run used scikit-learn HistGradientBoosting. Shows the ceiling when labels exist.</div></div>
       </div>
       <p class="lede" style="margin-top:26px;">All detectors are compared at the same alert budget, the <b style="color:var(--fg)">top 1%</b> of test transactions.</p>
     </div>
@@ -414,7 +414,7 @@
     <div class="content">
       <div class="grid cols-2">
         <div class="card"><div class="label">Limitations</div><div class="body">Synthetic data with a known typology. Small review queue. The rule-based ablation is an oracle. 7B-model latency is seconds per case, not milliseconds.</div></div>
-        <div class="card"><div class="label">Next</div><div class="body">Full PaySim and credit-card benchmarks. Repeated seeds with confidence intervals. qwen2.5 vs. llama3.1. Faithfulness scoring of cited evidence against tool outputs.</div></div>
+        <div class="card"><div class="label">Future work</div><div class="body">Full PaySim dataset with more alerts and repeated runs. Automatic claim-vs-evidence checks. Safe context such as account type. Faster local models.</div></div>
       </div>
     </div>
   </section>
@@ -435,7 +435,7 @@
         <a href="./">Interactive dashboard</a>
         <a class="secondary" href="https://github.com/clarkngo/agentic-fraud-miner" target="_blank" rel="noopener">Source repo ↗</a>
       </div>
-      <p class="lede" style="margin-top:36px;">Clark Jason Ngo · DS 520 · City University of Seattle</p>
+      <p class="lede" style="margin-top:36px;">Clark Jason Ngo · Bhargavi Udari · Mrunali Manohar Vaidya · Yashasree Duggiempudi · DS 520 · City University of Seattle</p>
     </div>
   </section>
 

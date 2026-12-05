@@ -2,17 +2,19 @@
 
 **Combining Local LLM Orchestration with Anomaly Detection for Privacy-Preserving Financial Log Analysis**
 
-Clark Jason Ngo · DS 520 Data Mining · MS in Data Science, City University of Seattle
+Clark Jason Ngo · Bhargavi Udari · Mrunali Manohar Vaidya · Yashasree Duggiempudi
 
-[Live dashboard](https://clarkngo.github.io/agentic-fraud-miner/) · [Slides](https://clarkngo.github.io/agentic-fraud-miner/slides.html) · [Paper (DOCX)](paper/ngo-2026-agentic-fraud-mining.docx)
+DS 520 Data Mining · MS in Data Science, City University of Seattle
 
-> **Status: working prototype.** The end-to-end pipeline, agent, dashboard, slides, and paper builder run on a synthetic PaySim-schema ledger. The full study will add the real PaySim and credit-card datasets, repeated seeds, and model comparisons. See the [roadmap](#roadmap).
+[Live dashboard](https://clarkngo.github.io/agentic-fraud-miner/) · [Slides](https://clarkngo.github.io/agentic-fraud-miner/slides.html) · [Paper (DOCX)](paper/ngo-2026-agentic-fraud-mining.docx) · [Presentation (PPTX)](paper/DS520%20TP04%20ClarkNgo%20BhargaviUdari%20MrunaliVaidya%20YashasreeDuggiempudi.pptx)
+
+> **Status: course project submitted (final paper TP03, presentation TP04).** All reported results come from one run on a seeded synthetic dataset that follows the PaySim schema, with the agent auditing the top 16 Isolation Forest alerts. Evaluation on the full PaySim dataset is future work. See the [roadmap](#roadmap).
 
 ---
 
 ## Abstract
 
-Financial fraud detection is a canonical data-mining problem defined by extreme class imbalance, scarce and delayed labels, and strict confidentiality requirements. Unsupervised anomaly detectors surface unusual transactions without labels, but they return scores rather than explanations. LLMs can reason over evidence and write explanations, but sending ledger data to hosted APIs is often unacceptable. **agentic-fraud-miner** is a hybrid pipeline. Classical anomaly mining (Isolation Forest, LOF, and an XGBoost supervised reference) produces a ranked alert queue. A **locally hosted LLM agent** (Ollama, `qwen2.5:7b`) then investigates each alert through a small set of **allow-listed, Pydantic-typed Pandas tools** and emits a **schema-constrained, evidence-cited audit report**. Account identifiers are pseudonymised before they reach the model, and no data leaves the host.
+Financial fraud detection is a canonical data-mining problem defined by extreme class imbalance, scarce and delayed labels, and strict confidentiality requirements. Unsupervised anomaly detectors surface unusual transactions without labels, but they return scores rather than explanations. LLMs can reason over evidence and write explanations, but sending ledger data to hosted APIs is often unacceptable. **agentic-fraud-miner** is a hybrid pipeline. Classical anomaly mining (Isolation Forest, LOF, and a gradient-boosted supervised reference) produces a ranked alert queue. A **locally hosted LLM agent** (Ollama, `qwen2.5:7b`) then investigates each alert through a small set of **allow-listed, Pydantic-typed Pandas tools** and emits a **schema-constrained, evidence-cited audit report**. Account identifiers are pseudonymised before they reach the model, and no data leaves the host. On a synthetic PaySim-schema dataset, Isolation Forest was the strongest label-free detector (PR-AUC 0.485), and the agent identified fraud with perfect precision on the alerts it confirmed but escalated most alerts to human review, at about two minutes per alert.
 
 **Research question:** Can a local LLM agent convert unsupervised anomaly alerts into accurate, explainable audit decisions without transaction data leaving the host?
 
@@ -24,7 +26,7 @@ flowchart LR
     B --> C{Anomaly mining}
     C --> C1[Isolation Forest]
     C --> C2[Local Outlier Factor]
-    C --> C3[XGBoost reference]
+    C --> C3[Gradient-boosting reference]
     C1 -->|top-k alerts| D[Pseudonymise accounts]
     D --> E[Local LLM agent<br/>Ollama qwen2.5:7b]
     E <-->|Pydantic-validated<br/>tool calls| F[(Allow-listed Pandas tools)]
@@ -50,6 +52,23 @@ flowchart LR
 4. **Time-boxed evidence.** Tools see only transactions up to the alert step plus a three-step review delay.
 5. **Identifiers set by code.** `case_id` is overwritten after validation, so the model never controls identifiers.
 
+## Results
+
+One seeded run on the synthetic PaySim-schema ledger (27,632 transactions, 0.64% fraud, chronological 70/30 split):
+
+| Detector | PR-AUC (test) |
+|---|---|
+| Isolation Forest (label-free) | **0.485** |
+| Local Outlier Factor (label-free) | 0.017 |
+| IF + LOF ensemble | 0.158 |
+| Gradient boosting (supervised reference) | 0.957 |
+
+Agent on the top 16 Isolation Forest alerts (12 fraud, 4 legitimate), `qwen2.5:7b`:
+
+- 5 FRAUD verdicts, all correct (precision 1.00, recall 0.42); 11 SUSPICIOUS (escalated), including all 4 legitimate alerts; 0 LEGITIMATE
+- 0 schema retries, about 3.25 tool calls per case, 104–177 s per case (mean 136 s)
+- Hand review: reports were well formed and mostly grounded, but the agent sometimes contradicted its own tool output (for example, calling merchant accounts "mules", partly because pseudonymisation hides PaySim's merchant prefix)
+
 ## Quickstart
 
 ```bash
@@ -65,7 +84,8 @@ make results                   # ≈ 2 min per audited case on a laptop (16 case
 make results-fast
 
 make site                      # http://localhost:8000 (dashboard + slides)
-make paper                     # paper/ngo-2026-agentic-fraud-mining.docx
+make draft1                    # paper/ngo-2026-agentic-fraud-mining-draft1.docx (Draft 1 of 3)
+make paper                     # paper/ngo-2026-agentic-fraud-mining.docx (full paper with results)
 make slides                    # paper/agentic-fraud-mining-slides.pptx
 ```
 
@@ -75,7 +95,7 @@ Try the agent by itself:
 .venv/bin/python -m src.agent --demo --n 2
 ```
 
-> **macOS note:** XGBoost needs OpenMP (`brew install libomp`). Without it, the pipeline falls back to scikit-learn's `HistGradientBoostingClassifier`, and `results.json` records which backend ran (`meta.gbdt_backend`).
+> **macOS note:** XGBoost needs OpenMP (`brew install libomp`). Without it, the pipeline falls back to scikit-learn's `HistGradientBoostingClassifier`, and `results.json` records which backend ran (`meta.gbdt_backend`). The submitted results used the HistGradientBoosting fallback, which is why the paper calls it the gradient-boosted reference.
 
 ### Pipeline options
 
@@ -111,7 +131,7 @@ agentic-fraud-miner/
 │   ├── index.html          # dashboard: summary, explorer, benchmarks
 │   ├── slides.html         # HTML slide deck (← → / F)
 │   └── data/results.json   # generated by src.pipeline
-├── paper/                  # generated DOCX / PPTX
+├── paper/                  # generated DOCX / PPTX, TP04 presentation + voice-over script
 ├── reports/figures/        # generated PNGs
 └── .github/workflows/deploy.yml
 ```
@@ -128,12 +148,26 @@ LLM results are generated locally (CI never calls a model) and committed. Under 
 ## Roadmap
 
 - [x] Prototype: synthetic data, features, IF/LOF/GBDT, Ollama agent, dashboard, slides, DOCX/PPTX builders
-- [ ] Full PaySim (6.3M rows) and ULB credit-card benchmarks
-- [ ] 5 seeds × bootstrap confidence intervals. Larger review queue (≥ 100 cases)
-- [ ] Model comparison: `qwen2.5:7b` vs `llama3.1:8b` vs no-tools prompting
-- [ ] Faithfulness check: verify every cited number against the tool trace
-- [ ] EDA & benchmarking notebooks
-- [ ] Final paper text and verified references
+- [x] Detector benchmark on the synthetic PaySim-schema dataset (RQ1)
+- [x] Agent proof of concept on the top 16 alerts with `qwen2.5:7b` (RQ2)
+- [x] Hand review of example reports against their tool traces
+- [x] Draft 1, Draft 2, and final paper (TP03)
+- [x] Recorded presentation (TP04)
+
+Future work:
+- [ ] Full PaySim dataset with a larger alert queue and repeated seeds
+- [ ] Automatic checks that compare each claim in a report with the tool results
+- [ ] Non-identifying context for the agent (for example, account type)
+- [ ] Faster local models; EDA and benchmarking notebooks
+
+## Team
+
+| Member | Paper sections |
+|---|---|
+| Clark Jason Ngo | 1 Introduction, 2 Background & Related Work, 7 Conclusion; prototype and review |
+| Bhargavi Udari | 3 Methodology |
+| Mrunali Manohar Vaidya | 4 Implementation |
+| Yashasree Duggiempudi | 5 Evaluation, 6 Discussion |
 
 ## Ethics & data
 

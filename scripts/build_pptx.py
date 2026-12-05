@@ -131,7 +131,7 @@ def build(d: dict) -> Presentation:
     s = k.slide("DS 520 — Data Mining", "Agentic Fraud Mining", big=True)
     k.text(s, "Combining local LLM orchestration with anomaly detection for privacy-preserving financial log analysis",
            X0, Inches(4.1), Inches(10.5), Inches(1), size=20, color=DIM)
-    k.text(s, "**Clark Jason Ngo** — MS in Data Science, City University of Seattle", X0, Inches(5.4),
+    k.text(s, "**Clark Jason Ngo · Bhargavi Udari · Mrunali Manohar Vaidya · Yashasree Duggiempudi** — MS in Data Science, City University of Seattle", X0, Inches(5.4),
            Inches(10), Inches(0.5), size=16, color=DIM)
 
     s = k.slide("Problem", "An anomaly score is not an explanation")
@@ -148,7 +148,7 @@ def build(d: dict) -> Presentation:
         ("Schema", "step, type, amount, origin and destination accounts with balances before and after, isFraud"),
         ("Prototype", f"Seeded simulator: {m['n_txns']:,} transactions, {m['fraud_rate']:.2%} fraud from account "
                       "takeover, transfer to mule, then cash-out"),
-        ("Full study", "Kaggle PaySim, 6.3M rows and 0.13% fraud (Lopez-Rojas et al., 2016), plus a credit-card benchmark"),
+        ("Full study", "Kaggle PaySim, 6.3M rows and 0.13% fraud (Lopez-Rojas et al., 2016)"),
     ])
     k.text(s, "Chronological split: fit on the first 70% of time steps, evaluate on the last 30%.",
            X0, Inches(4.9), Inches(11), Inches(0.6), size=18, color=DIM)
@@ -166,7 +166,7 @@ def build(d: dict) -> Presentation:
     k.cards(s, [
         ("Isolation Forest", "Label-free. Anomalies isolate in fewer random splits (Liu et al., 2008). Feeds the agent's queue."),
         ("Local Outlier Factor", "Label-free. Density relative to k nearest neighbors (Breunig et al., 2000)."),
-        ("XGBoost", "Supervised reference with class weighting (Chen & Guestrin, 2016). The ceiling when labels exist."),
+        ("Gradient boosting", "Supervised reference with class weighting (XGBoost design; scikit-learn HistGradientBoosting when libomp is missing). The ceiling when labels exist."),
     ])
 
     s = k.slide("Agent architecture", "Investigate before you conclude")
@@ -210,8 +210,8 @@ def build(d: dict) -> Presentation:
     k.cards(s, [
         ("Limitations", "Synthetic data with a known typology. Small review queue. The rule-based ablation is an "
                         "oracle. 7B-model latency is seconds per case."),
-        ("Next", "Full PaySim and credit-card benchmarks. Repeated seeds with confidence intervals. qwen2.5 vs. "
-                 "llama3.1. Faithfulness scoring of cited evidence."),
+        ("Future work", "Full PaySim dataset with more alerts and repeated runs. Automatic claim-vs-evidence "
+                        "checks. Safe context such as account type. Faster local models."),
     ], cols=2, h=Inches(2.4))
 
     s = k.slide("Conclusion", "Mine broadly, explain locally")
@@ -224,7 +224,7 @@ def build(d: dict) -> Presentation:
                "Slides: https://clarkngo.github.io/agentic-fraud-miner/slides.html",
                "Source: https://github.com/clarkngo/agentic-fraud-miner"],
            X0, Inches(2.3), Inches(11), Inches(2), size=20, color=DIM)
-    k.text(s, "Clark Jason Ngo · DS 520 · City University of Seattle", X0, Inches(5.2), Inches(10), Inches(0.5),
+    k.text(s, "Clark Jason Ngo · Bhargavi Udari · Mrunali Manohar Vaidya · Yashasree Duggiempudi · DS 520", X0, Inches(5.2), Inches(10), Inches(0.5),
            size=16, color=DIM)
     return k.prs
 
