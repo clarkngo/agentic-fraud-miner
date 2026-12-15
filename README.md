@@ -6,7 +6,7 @@ Clark Jason Ngo · Bhargavi Udari · Mrunali Manohar Vaidya · Yashasree Duggiem
 
 DS 520 Data Mining · MS in Data Science, City University of Seattle
 
-[Live dashboard](https://clarkngo.github.io/agentic-fraud-miner/) · [Slides](https://clarkngo.github.io/agentic-fraud-miner/slides.html) · [Paper (DOCX)](paper/ngo-2026-agentic-fraud-mining.docx) · [Presentation (PPTX)](paper/DS520%20TP04%20ClarkNgo%20BhargaviUdari%20MrunaliVaidya%20YashasreeDuggiempudi.pptx)
+[Live dashboard](https://clarkngo.github.io/agentic-fraud-miner/) · [Slides](https://clarkngo.github.io/agentic-fraud-miner/slides.html) · [Paper (DOCX)](paper/ngo-2026-agentic-fraud-mining.docx) · [Presentation (PPTX)](paper/DS520%20TP04%20ClarkNgo%20BhargaviUdari%20MrunaliVaidya%20YashasreeDuggiempudi.pptx) · [Narrated walkthrough (3 min)](https://clarkngo.github.io/agentic-fraud-miner/assets/video/agentic-fraud-mining-walkthrough.mp4)
 
 > **Status: course project submitted (final paper TP03, presentation TP04).** All reported results come from one run on a seeded synthetic dataset that follows the PaySim schema, with the agent auditing the top 16 Isolation Forest alerts. Evaluation on the full PaySim dataset is future work. See the [roadmap](#roadmap).
 
